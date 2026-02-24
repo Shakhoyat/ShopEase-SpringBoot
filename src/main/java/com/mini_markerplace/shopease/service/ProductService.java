@@ -1,0 +1,81 @@
+package com.mini_markerplace.shopease.service;
+
+import com.mini_markerplace.shopease.dto.ProductCreateRequest;
+import com.mini_markerplace.shopease.dto.ProductResponse;
+import com.mini_markerplace.shopease.entity.Product;
+import com.mini_markerplace.shopease.entity.User;
+import com.mini_markerplace.shopease.exception.ResourceNotFoundException;
+import com.mini_markerplace.shopease.repository.ProductRepository;
+import com.mini_markerplace.shopease.repository.UserRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@RequiredArgsConstructor
+@Transactional
+public class ProductService {
+
+    private final ProductRepository productRepo;
+    private final UserRepository userRepo;
+
+    public ProductResponse createProduct(ProductCreateRequest req, String sellerUsername) {
+        User seller = userRepo.findByUsername(sellerUsername)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found: " + sellerUsername));
+
+        boolean isSeller = seller.getRoles().stream()
+                .anyMatch(r -> r.getName().name().equals("SELLER"));
+        if (!isSeller) {
+            throw new AccessDeniedException("Only sellers can create products");
+        }
+
+        Product product = new Product();
+        product.setName(req.getName());
+        product.setDescription(req.getDescription());
+        product.setPrice(req.getPrice());
+        product.setStock(req.getStock());
+        product.setAvailable(true);
+        product.setSeller(seller);
+
+        return toResponse(productRepo.save(product));
+    }
+
+    @Transactional(readOnly = true)
+    public Page<ProductResponse> findAll(Pageable pageable) {
+        return productRepo.findByAvailableTrue(pageable).map(this::toResponse);
+    }
+
+    @Transactional(readOnly = true)
+    public ProductResponse findById(Long id) {
+        Product product = productRepo.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Product not found with id: " + id));
+        return toResponse(product);
+    }
+
+    public void deleteById(Long id, String sellerUsername) {
+        Product product = productRepo.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Product not found with id: " + id));
+
+        if (!product.getSeller().getUsername().equals(sellerUsername)) {
+            throw new AccessDeniedException("You can only delete your own products");
+        }
+
+        productRepo.delete(product);
+    }
+
+    private ProductResponse toResponse(Product p) {
+        return new ProductResponse(
+                p.getId(),
+                p.getName(),
+                p.getDescription(),
+                p.getPrice(),
+                p.getStock(),
+                p.isAvailable(),
+                p.getSeller().getUsername(),
+                p.getCreatedAt()
+        );
+    }
+}
