@@ -1,0 +1,69 @@
+package com.mini_markerplace.shopease.controller;
+
+import com.mini_markerplace.shopease.dto.ProductCreateRequest;
+import com.mini_markerplace.shopease.dto.ProductResponse;
+import com.mini_markerplace.shopease.service.ProductService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.security.Principal;
+import java.util.List;
+
+@Controller
+@RequestMapping("/seller")
+@RequiredArgsConstructor
+public class SellerController {
+
+    private final ProductService productService;
+
+    @GetMapping("/products")
+    public String sellerProducts(Principal principal, Model model) {
+        List<ProductResponse> products = productService.findBySellerUsername(principal.getName());
+        model.addAttribute("products", products);
+        model.addAttribute("productCreateRequest", new ProductCreateRequest());
+        return "seller/products";
+    }
+
+    @PostMapping("/products")
+    public String createProduct(@Valid @ModelAttribute("productCreateRequest") ProductCreateRequest request,
+            BindingResult result, Principal principal,
+            Model model, RedirectAttributes redirectAttributes) {
+        if (result.hasErrors()) {
+            List<ProductResponse> products = productService.findBySellerUsername(principal.getName());
+            model.addAttribute("products", products);
+            return "seller/products";
+        }
+
+        try {
+            productService.createProduct(request, principal.getName());
+            redirectAttributes.addFlashAttribute("success", "Product created successfully!");
+            return "redirect:/seller/products";
+        } catch (Exception e) {
+            List<ProductResponse> products = productService.findBySellerUsername(principal.getName());
+            model.addAttribute("products", products);
+            model.addAttribute("error", e.getMessage());
+            return "seller/products";
+        }
+    }
+
+    @PostMapping("/products/{id}/delete")
+    public String deleteProduct(@PathVariable Long id, Principal principal,
+            RedirectAttributes redirectAttributes) {
+        try {
+            productService.deleteById(id, principal.getName());
+            redirectAttributes.addFlashAttribute("success", "Product deleted successfully!");
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/seller/products";
+    }
+}

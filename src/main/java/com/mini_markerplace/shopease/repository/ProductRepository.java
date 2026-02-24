@@ -14,4 +14,6 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     Page<Product> findByAvailableTrue(Pageable pageable);
 
     List<Product> findBySellerId(Long sellerId);
+
+    List<Product> findBySellerUsername(String username);
 }
