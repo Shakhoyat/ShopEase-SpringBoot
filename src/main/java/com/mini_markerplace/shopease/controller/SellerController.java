@@ -35,8 +35,8 @@ public class SellerController {
 
     @PostMapping("/products")
     public String createProduct(@Valid @ModelAttribute("productCreateRequest") ProductCreateRequest request,
-                                BindingResult result, Principal principal,
-                                Model model, RedirectAttributes redirectAttributes) {
+            BindingResult result, Principal principal,
+            Model model, RedirectAttributes redirectAttributes) {
         if (result.hasErrors()) {
             List<ProductResponse> products = productService.findBySellerUsername(principal.getName());
             model.addAttribute("products", products);
@@ -57,7 +57,7 @@ public class SellerController {
 
     @PostMapping("/products/{id}/delete")
     public String deleteProduct(@PathVariable Long id, Principal principal,
-                                RedirectAttributes redirectAttributes) {
+            RedirectAttributes redirectAttributes) {
         try {
             productService.deleteById(id, principal.getName());
             redirectAttributes.addFlashAttribute("success", "Product deleted successfully!");

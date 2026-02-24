@@ -82,7 +82,6 @@ public class ProductService {
                 p.getStock(),
                 p.isAvailable(),
                 p.getSeller().getUsername(),
-                p.getCreatedAt()
-        );
+                p.getCreatedAt());
     }
 }

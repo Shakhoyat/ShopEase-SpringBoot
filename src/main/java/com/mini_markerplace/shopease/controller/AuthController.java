@@ -30,7 +30,7 @@ public class AuthController {
 
     @PostMapping("/register")
     public String register(@Valid @ModelAttribute("registerRequest") RegisterRequest request,
-                           BindingResult result, Model model) {
+            BindingResult result, Model model) {
         if (result.hasErrors()) {
             return "register";
         }
