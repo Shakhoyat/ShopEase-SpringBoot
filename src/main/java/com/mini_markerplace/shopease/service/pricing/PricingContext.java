@@ -1,7 +1,6 @@
 package com.mini_markerplace.shopease.service.pricing;
 
 import com.mini_markerplace.shopease.entity.User;
-import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
@@ -12,14 +11,17 @@ import org.springframework.stereotype.Service;
  * Extensible: inspect buyer tier, promo codes, etc.
  */
 @Service
-@RequiredArgsConstructor
 public class PricingContext {
 
-    @Qualifier("standardPricing")
     private final PricingStrategy standard;
-
-    @Qualifier("memberPricing")
     private final PricingStrategy member;
+
+    public PricingContext(
+            @Qualifier("standardPricing") PricingStrategy standard,
+            @Qualifier("memberPricing") PricingStrategy member) {
+        this.standard = standard;
+        this.member = member;
+    }
 
     /**
      * Resolve the pricing strategy for the given buyer.
