@@ -1,0 +1,38 @@
+package com.mini_markerplace.shopease.controller;
+
+import com.mini_markerplace.shopease.dto.ProductResponse;
+import com.mini_markerplace.shopease.service.ProductService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestParam;
+
+@Controller
+@RequiredArgsConstructor
+public class ProductController {
+
+    private final ProductService productService;
+
+    @GetMapping("/products")
+    public String listProducts(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "12") int size,
+            Model model) {
+        Page<ProductResponse> products = productService.findAll(
+                PageRequest.of(page, size, Sort.by("createdAt").descending()));
+        model.addAttribute("products", products);
+        return "products/list";
+    }
+
+    @GetMapping("/products/{id}")
+    public String productDetail(@PathVariable Long id, Model model) {
+        ProductResponse product = productService.findById(id);
+        model.addAttribute("product", product);
+        return "products/detail";
+    }
+}
