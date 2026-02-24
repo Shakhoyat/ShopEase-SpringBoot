@@ -11,7 +11,7 @@ import java.util.List;
 @Repository
 public interface ProductRepository extends JpaRepository<Product, Long> {
 
-    Page<Product> findByIsAvailableTrue(Pageable pageable);
+    Page<Product> findByAvailableTrue(Pageable pageable);
 
     List<Product> findBySellerId(Long sellerId);
 }
