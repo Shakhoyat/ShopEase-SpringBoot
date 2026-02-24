@@ -55,6 +55,13 @@ public class ProductService {
         return toResponse(product);
     }
 
+    @Transactional(readOnly = true)
+    public java.util.List<ProductResponse> findBySellerUsername(String username) {
+        return productRepo.findBySellerUsername(username).stream()
+                .map(this::toResponse)
+                .collect(java.util.stream.Collectors.toList());
+    }
+
     public void deleteById(Long id, String sellerUsername) {
         Product product = productRepo.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Product not found with id: " + id));
