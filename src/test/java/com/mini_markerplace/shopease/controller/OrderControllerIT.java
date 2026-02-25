@@ -30,7 +30,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * Integration tests for {@link OrderController} and {@link AdminController}.
  * Validates order placement, order views, and admin access restrictions.
  */
-@WebMvcTest({OrderController.class, AdminController.class})
+@WebMvcTest({ OrderController.class, AdminController.class })
 @Import(SecurityConfig.class)
 class OrderControllerIT {
 
@@ -62,9 +62,9 @@ class OrderControllerIT {
         when(orderService.placeOrder(any(), eq("buyer1"))).thenReturn(mockOrder);
 
         mockMvc.perform(post("/orders")
-                        .param("productId", "10")
-                        .param("quantity", "3")
-                        .with(csrf()))
+                .param("productId", "10")
+                .param("quantity", "3")
+                .with(csrf()))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/orders/1/confirm"));
     }

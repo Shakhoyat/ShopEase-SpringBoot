@@ -46,11 +46,11 @@ class AuthControllerIT {
                         Set.of("BUYER"), LocalDateTime.now()));
 
         mockMvc.perform(post("/register")
-                        .param("username", "testbuyer")
-                        .param("email", "test@example.com")
-                        .param("password", "password123")
-                        .param("role", "BUYER")
-                        .with(csrf()))
+                .param("username", "testbuyer")
+                .param("email", "test@example.com")
+                .param("password", "password123")
+                .param("role", "BUYER")
+                .with(csrf()))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/login?registered"));
     }
@@ -58,11 +58,11 @@ class AuthControllerIT {
     @Test
     void register_invalidInput_staysOnRegisterPage() throws Exception {
         mockMvc.perform(post("/register")
-                        .param("username", "")
-                        .param("email", "invalid")
-                        .param("password", "")
-                        .param("role", "BUYER")
-                        .with(csrf()))
+                .param("username", "")
+                .param("email", "invalid")
+                .param("password", "")
+                .param("role", "BUYER")
+                .with(csrf()))
                 .andExpect(status().isOk())
                 .andExpect(view().name("register"));
     }

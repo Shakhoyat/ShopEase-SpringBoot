@@ -15,15 +15,17 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
 /**
- * Hardened SecurityConfig — role-based URL restrictions and method-level security.
+ * Hardened SecurityConfig — role-based URL restrictions and method-level
+ * security.
  * <p>
  * URL rules:
  * <ul>
- *   <li>{@code /admin/**} → ADMIN only</li>
- *   <li>{@code /seller/**} → SELLER only</li>
- *   <li>{@code /orders/**, /my-orders} → BUYER only</li>
- *   <li>{@code /products/**} → any authenticated user</li>
- *   <li>Public: {@code /}, {@code /register}, {@code /login}, static resources</li>
+ * <li>{@code /admin/**} → ADMIN only</li>
+ * <li>{@code /seller/**} → SELLER only</li>
+ * <li>{@code /orders/**, /my-orders} → BUYER only</li>
+ * <li>{@code /products/**} → any authenticated user</li>
+ * <li>Public: {@code /}, {@code /register}, {@code /login}, static
+ * resources</li>
  * </ul>
  */
 @Configuration

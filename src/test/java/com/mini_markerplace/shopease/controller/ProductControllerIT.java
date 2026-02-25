@@ -29,7 +29,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * Integration tests for {@link ProductController} and {@link SellerController}.
  * Validates endpoint accessibility and role-based security restrictions.
  */
-@WebMvcTest({ProductController.class, SellerController.class})
+@WebMvcTest({ ProductController.class, SellerController.class })
 @Import(SecurityConfig.class)
 class ProductControllerIT {
 
@@ -79,11 +79,11 @@ class ProductControllerIT {
         when(productService.createProduct(any(), any())).thenReturn(response);
 
         mockMvc.perform(post("/seller/products")
-                        .param("name", "Test Product")
-                        .param("description", "Description")
-                        .param("price", "29.99")
-                        .param("stock", "100")
-                        .with(csrf()))
+                .param("name", "Test Product")
+                .param("description", "Description")
+                .param("price", "29.99")
+                .param("stock", "100")
+                .with(csrf()))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/seller/products"));
     }
