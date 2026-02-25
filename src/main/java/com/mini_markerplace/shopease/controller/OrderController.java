@@ -32,11 +32,10 @@ public class OrderController {
      */
     @PostMapping("/orders")
     public String placeOrder(@RequestParam Long productId,
-                             @RequestParam Integer quantity,
-                             Principal principal,
-                             RedirectAttributes redirectAttributes) {
-        OrderCreateRequest.OrderItemRequest itemRequest =
-                new OrderCreateRequest.OrderItemRequest(productId, quantity);
+            @RequestParam Integer quantity,
+            Principal principal,
+            RedirectAttributes redirectAttributes) {
+        OrderCreateRequest.OrderItemRequest itemRequest = new OrderCreateRequest.OrderItemRequest(productId, quantity);
         OrderCreateRequest request = new OrderCreateRequest(List.of(itemRequest));
 
         Order order = orderService.placeOrder(request, principal.getName());

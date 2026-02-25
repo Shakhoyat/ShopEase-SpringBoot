@@ -14,8 +14,10 @@ import org.springframework.transaction.annotation.Transactional;
  * Subscribes to {@link OrderPlacedEvent} via Spring's event mechanism —
  * completely decoupled from {@code OrderService}.
  *
- * <p>Each event results in both a log statement (for real-time monitoring)
- * and a database record (for persistent audit trail queryable by admins).</p>
+ * <p>
+ * Each event results in both a log statement (for real-time monitoring)
+ * and a database record (for persistent audit trail queryable by admins).
+ * </p>
  */
 @Component
 @RequiredArgsConstructor
