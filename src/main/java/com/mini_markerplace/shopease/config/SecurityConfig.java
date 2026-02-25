@@ -7,6 +7,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -14,12 +15,20 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
 /**
- * Skeleton SecurityConfig — permit-all for development.
- * Will be hardened on Thursday with role-based URL restrictions
- * and @EnableMethodSecurity for @PreAuthorize support.
+ * Hardened SecurityConfig — role-based URL restrictions and method-level security.
+ * <p>
+ * URL rules:
+ * <ul>
+ *   <li>{@code /admin/**} → ADMIN only</li>
+ *   <li>{@code /seller/**} → SELLER only</li>
+ *   <li>{@code /orders/**, /my-orders} → BUYER only</li>
+ *   <li>{@code /products/**} → any authenticated user</li>
+ *   <li>Public: {@code /}, {@code /register}, {@code /login}, static resources</li>
+ * </ul>
  */
 @Configuration
 @EnableWebSecurity
+@EnableMethodSecurity
 @RequiredArgsConstructor
 public class SecurityConfig {
 
@@ -32,6 +41,9 @@ public class SecurityConfig {
                                                 .requestMatchers("/", "/register", "/login", "/css/**", "/js/**",
                                                                 "/images/**")
                                                 .permitAll()
+                                                .requestMatchers("/admin/**").hasRole("ADMIN")
+                                                .requestMatchers("/seller/**").hasRole("SELLER")
+                                                .requestMatchers("/orders/**", "/my-orders").hasRole("BUYER")
                                                 .anyRequest().authenticated())
                                 .formLogin(form -> form
                                                 .loginPage("/login")
