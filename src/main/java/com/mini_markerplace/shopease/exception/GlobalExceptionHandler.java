@@ -26,6 +26,12 @@ public class GlobalExceptionHandler {
         return "error/400";
     }
 
+    @ExceptionHandler(InsufficientStockException.class)
+    public String handleInsufficientStock(InsufficientStockException ex, Model model) {
+        model.addAttribute("error", ex.getMessage());
+        return "error/400";
+    }
+
     @ExceptionHandler(Exception.class)
     public String handleGeneral(Exception ex, Model model) {
         model.addAttribute("error", "An unexpected error occurred. Please try again.");
