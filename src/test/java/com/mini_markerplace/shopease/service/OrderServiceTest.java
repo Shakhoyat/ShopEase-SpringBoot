@@ -4,6 +4,7 @@ import com.mini_markerplace.shopease.dto.OrderCreateRequest;
 import com.mini_markerplace.shopease.entity.Order;
 import com.mini_markerplace.shopease.entity.Product;
 import com.mini_markerplace.shopease.entity.User;
+import com.mini_markerplace.shopease.event.OrderPlacedEvent;
 import com.mini_markerplace.shopease.exception.InsufficientStockException;
 import com.mini_markerplace.shopease.repository.OrderRepository;
 import com.mini_markerplace.shopease.repository.ProductRepository;
@@ -121,5 +122,46 @@ class OrderServiceTest {
         // Verify order NOT saved and event NOT published
         verify(orderRepo, never()).save(any(Order.class));
         verify(eventPublisher, never()).publishEvent(any());
+    }
+
+    @Test
+    void placeOrder_happyPath_publishesOrderPlacedEventWithCorrectPayload() {
+        // Arrange
+        User buyer = new User();
+        buyer.setId(1L);
+        buyer.setUsername("buyer1");
+
+        Product product = new Product();
+        product.setId(10L);
+        product.setName("Widget");
+        product.setPrice(new BigDecimal("100.00"));
+        product.setStock(50);
+
+        OrderCreateRequest.OrderItemRequest itemReq =
+                new OrderCreateRequest.OrderItemRequest(10L, 3);
+        OrderCreateRequest request = new OrderCreateRequest(List.of(itemReq));
+
+        when(userRepo.findByUsername("buyer1")).thenReturn(Optional.of(buyer));
+        when(pricingContext.resolve(buyer)).thenReturn(new StandardPricingStrategy());
+        when(productRepo.findById(10L)).thenReturn(Optional.of(product));
+        when(orderRepo.save(any(Order.class))).thenAnswer(inv -> {
+            Order o = inv.getArgument(0);
+            o.setId(100L);
+            return o;
+        });
+
+        // Act
+        orderService.placeOrder(request, "buyer1");
+
+        // Assert — capture the published event and verify its order payload
+        ArgumentCaptor<OrderPlacedEvent> eventCaptor =
+                ArgumentCaptor.forClass(OrderPlacedEvent.class);
+        verify(eventPublisher).publishEvent(eventCaptor.capture());
+
+        OrderPlacedEvent event = eventCaptor.getValue();
+        assertNotNull(event);
+        assertEquals(100L, event.getOrder().getId());
+        assertEquals(buyer, event.getOrder().getBuyer());
+        assertEquals(new BigDecimal("300.00"), event.getOrder().getTotalAmount());
     }
 }
