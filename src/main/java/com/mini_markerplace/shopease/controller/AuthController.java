@@ -17,6 +17,11 @@ public class AuthController {
 
     private final UserService userService;
 
+    @GetMapping("/")
+    public String root() {
+        return "redirect:/products";
+    }
+
     @GetMapping("/login")
     public String loginPage() {
         return "login";
