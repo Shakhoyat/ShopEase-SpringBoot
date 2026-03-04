@@ -14,6 +14,9 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+import java.util.stream.Collectors;
+
 @Service
 @RequiredArgsConstructor
 @Transactional
@@ -35,6 +38,7 @@ public class ProductService {
         Product product = new Product();
         product.setName(req.getName());
         product.setDescription(req.getDescription());
+        product.setCategory(req.getCategory());
         product.setPrice(req.getPrice());
         product.setStock(req.getStock());
         product.setAvailable(true);
@@ -73,11 +77,28 @@ public class ProductService {
         productRepo.delete(product);
     }
 
-    private ProductResponse toResponse(Product p) {
+    @Transactional(readOnly = true)
+    public Page<ProductResponse> search(String search, String category, Pageable pageable) {
+        return productRepo.searchProducts(search, category, pageable).map(this::toResponse);
+    }
+
+    @Transactional(readOnly = true)
+    public List<String> getAllCategories() {
+        return productRepo.findAllCategories();
+    }
+
+    @Transactional(readOnly = true)
+    public List<ProductResponse> getFeaturedProducts() {
+        return productRepo.findTop4ByAvailableTrueOrderByCreatedAtDesc()
+                .stream().map(this::toResponse).collect(Collectors.toList());
+    }
+
+    ProductResponse toResponse(Product p) {
         return new ProductResponse(
                 p.getId(),
                 p.getName(),
                 p.getDescription(),
+                p.getCategory(),
                 p.getPrice(),
                 p.getStock(),
                 p.isAvailable(),
