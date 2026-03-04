@@ -22,10 +22,35 @@ public class ProductController {
     public String listProducts(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "12") int size,
+            @RequestParam(required = false) String search,
+            @RequestParam(required = false) String category,
+            @RequestParam(defaultValue = "createdAt") String sort,
+            @RequestParam(defaultValue = "desc") String dir,
             Model model) {
-        Page<ProductResponse> products = productService.findAll(
-                PageRequest.of(page, size, Sort.by("createdAt").descending()));
+
+        // Build sort from parameters
+        Sort sortObj;
+        switch (sort) {
+            case "price":
+                sortObj = dir.equalsIgnoreCase("asc") ? Sort.by("price").ascending() : Sort.by("price").descending();
+                break;
+            case "name":
+                sortObj = dir.equalsIgnoreCase("asc") ? Sort.by("name").ascending() : Sort.by("name").descending();
+                break;
+            default:
+                sortObj = dir.equalsIgnoreCase("asc") ? Sort.by("createdAt").ascending() : Sort.by("createdAt").descending();
+                break;
+        }
+
+        Page<ProductResponse> products = productService.search(search, category,
+                PageRequest.of(page, size, sortObj));
+
         model.addAttribute("products", products);
+        model.addAttribute("categories", productService.getAllCategories());
+        model.addAttribute("search", search);
+        model.addAttribute("category", category);
+        model.addAttribute("sort", sort);
+        model.addAttribute("dir", dir);
         return "products/list";
     }
 
