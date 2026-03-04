@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<!-- ==================== CARD FRAGMENT ==================== -->
+<div th:fragment="card" class="rounded-xl border bg-card text-card-foreground shadow">
+    <div th:replace="${content}">Card content goes here</div>
+</div>
+
+<!-- ==================== BUTTON FRAGMENTS ==================== -->
+<a th:fragment="btn-primary" class="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow hover:bg-primary/90 transition-colors cursor-pointer">
+    Button
+</a>
+
+<a th:fragment="btn-secondary" class="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium shadow-sm hover:bg-accent hover:text-accent-foreground transition-colors cursor-pointer">
+    Button
+</a>
+
+<a th:fragment="btn-destructive" class="inline-flex items-center justify-center rounded-md bg-destructive px-4 py-2 text-sm font-medium text-destructive-foreground shadow hover:bg-destructive/90 transition-colors cursor-pointer">
+    Button
+</a>
+
+<a th:fragment="btn-ghost" class="inline-flex items-center justify-center rounded-md px-4 py-2 text-sm font-medium hover:bg-accent hover:text-accent-foreground transition-colors cursor-pointer">
+    Button
+</a>
+
+<!-- ==================== INPUT FRAGMENT ==================== -->
+<input th:fragment="input" class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"/>
+
+<!-- ==================== BADGE FRAGMENTS ==================== -->
+<span th:fragment="badge-default" class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors">
+    Badge
+</span>
+
+<span th:fragment="badge-success" class="inline-flex items-center rounded-full bg-green-100 text-green-800 px-2.5 py-0.5 text-xs font-semibold">
+    Badge
+</span>
+
+<span th:fragment="badge-warning" class="inline-flex items-center rounded-full bg-yellow-100 text-yellow-800 px-2.5 py-0.5 text-xs font-semibold">
+    Badge
+</span>
+
+<span th:fragment="badge-destructive" class="inline-flex items-center rounded-full bg-red-100 text-red-800 px-2.5 py-0.5 text-xs font-semibold">
+    Badge
+</span>
+
+<span th:fragment="badge-info" class="inline-flex items-center rounded-full bg-blue-100 text-blue-800 px-2.5 py-0.5 text-xs font-semibold">
+    Badge
+</span>
+
+<!-- ==================== STAT-CARD FRAGMENT ==================== -->
+<!--
+  Usage: th:replace="~{fragments/components :: stat-card('Total Users', ${count}, 'users', '+12%')}"
+-->
+<div th:fragment="stat-card(title, value, icon, trend)" class="rounded-xl border bg-card p-6 shadow-sm">
+    <div class="flex items-center justify-between">
+        <p class="text-sm font-medium text-muted-foreground" th:text="${title}">Title</p>
+        <i th:attr="data-lucide=${icon}" class="w-4 h-4 text-muted-foreground"></i>
+    </div>
+    <div class="mt-2">
+        <p class="text-2xl font-bold" th:text="${value}">0</p>
+    </div>
+    <p th:if="${trend}" class="text-xs text-muted-foreground mt-1" th:text="${trend}">Trend</p>
+</div>
+
+<!-- ==================== TABLE FRAGMENTS ==================== -->
+<div th:fragment="table-wrapper" class="w-full overflow-auto">
+    <!-- table goes inside -->
+</div>
+
+<table th:fragment="table" class="w-full caption-bottom text-sm">
+    <!-- thead and tbody go inside -->
+</table>
+
+<thead th:fragment="table-header" class="border-b bg-muted/50">
+    <!-- tr with th cells -->
+</thead>
+
+<tr th:fragment="table-row" class="border-b transition-colors hover:bg-muted/50">
+    <!-- td cells -->
+</tr>
+
+<td th:fragment="table-cell" class="p-4 align-middle">
+    <!-- cell content -->
+</td>
+
+<!-- ==================== AVATAR FRAGMENT ==================== -->
+<!--
+  Usage: th:replace="~{fragments/components :: avatar('A')}"
+-->
+<span th:fragment="avatar(initial)" class="relative flex h-10 w-10 shrink-0 overflow-hidden rounded-full bg-gradient-to-br from-primary to-primary/60 items-center justify-center">
+    <span class="text-sm font-semibold text-primary-foreground" th:text="${initial}">A</span>
+</span>
+
+<!-- ==================== ALERT FRAGMENTS ==================== -->
+<div th:fragment="alert-success" class="rounded-lg border border-green-200 bg-green-50 p-4 text-green-800 flex items-start gap-3">
+    <i data-lucide="check-circle" class="w-5 h-5 text-green-600 shrink-0 mt-0.5"></i>
+    <div class="flex-1 text-sm">Alert content</div>
+</div>
+
+<div th:fragment="alert-error" class="rounded-lg border border-red-200 bg-red-50 p-4 text-red-800 flex items-start gap-3">
+    <i data-lucide="alert-circle" class="w-5 h-5 text-red-600 shrink-0 mt-0.5"></i>
+    <div class="flex-1 text-sm">Alert content</div>
+</div>
+
+<div th:fragment="alert-warning" class="rounded-lg border border-yellow-200 bg-yellow-50 p-4 text-yellow-800 flex items-start gap-3">
+    <i data-lucide="alert-triangle" class="w-5 h-5 text-yellow-600 shrink-0 mt-0.5"></i>
+    <div class="flex-1 text-sm">Alert content</div>
+</div>
+
+<!-- ==================== PROGRESS FRAGMENT ==================== -->
+<!--
+  Usage: th:replace="~{fragments/components :: progress(45, 200)}"
+-->
+<div th:fragment="progress(value, max)" class="space-y-1">
+    <div class="h-2 w-full overflow-hidden rounded-full bg-secondary">
+        <div th:style="'width: ' + ${(value * 100) / max} + '%'"
+             th:class="${(value * 100 / max) > 50 ? 'h-full bg-green-500 rounded-full transition-all' :
+                         ((value * 100 / max) > 10 ? 'h-full bg-yellow-500 rounded-full transition-all' :
+                         'h-full bg-red-500 rounded-full transition-all')}">
+        </div>
+    </div>
+</div>
+
+<!-- ==================== SKELETON FRAGMENT ==================== -->
+<div th:fragment="skeleton" class="animate-pulse rounded-md bg-muted h-4 w-full"></div>
+
+<!-- ==================== EMPTY STATE FRAGMENT ==================== -->
+<!--
+  Usage: th:replace="~{fragments/components :: empty-state('search', 'No products found', 'Try adjusting your search')}"
+-->
+<div th:fragment="empty-state(icon, title, description)" class="text-center py-16">
+    <i th:attr="data-lucide=${icon}" class="w-16 h-16 text-muted-foreground mx-auto"></i>
+    <h3 class="mt-4 text-lg font-semibold text-foreground" th:text="${title}">Nothing here</h3>
+    <p class="mt-2 text-sm text-muted-foreground" th:text="${description}">Description</p>
+</div>
+
+<!-- ==================== STATUS BADGE FRAGMENT ==================== -->
+<!--
+  Usage: th:replace="~{fragments/components :: status-badge(${order.status})}"
+-->
+<span th:fragment="status-badge(status)"
+      th:class="${status.name() == 'PENDING' ? 'inline-flex items-center rounded-full bg-yellow-100 text-yellow-800 px-2.5 py-0.5 text-xs font-semibold' :
+                 (status.name() == 'CONFIRMED' ? 'inline-flex items-center rounded-full bg-blue-100 text-blue-800 px-2.5 py-0.5 text-xs font-semibold' :
+                 'inline-flex items-center rounded-full bg-green-100 text-green-800 px-2.5 py-0.5 text-xs font-semibold')}"
+      th:text="${status.name()}">
+    STATUS
+</span>
+
+</html>
