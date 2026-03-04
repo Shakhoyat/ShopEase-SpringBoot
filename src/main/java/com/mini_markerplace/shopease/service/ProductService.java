@@ -35,6 +35,7 @@ public class ProductService {
         Product product = new Product();
         product.setName(req.getName());
         product.setDescription(req.getDescription());
+        product.setCategory(req.getCategory());
         product.setPrice(req.getPrice());
         product.setStock(req.getStock());
         product.setAvailable(true);
@@ -73,11 +74,12 @@ public class ProductService {
         productRepo.delete(product);
     }
 
-    private ProductResponse toResponse(Product p) {
+    ProductResponse toResponse(Product p) {
         return new ProductResponse(
                 p.getId(),
                 p.getName(),
                 p.getDescription(),
+                p.getCategory(),
                 p.getPrice(),
                 p.getStock(),
                 p.isAvailable(),
