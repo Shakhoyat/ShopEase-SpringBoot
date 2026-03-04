@@ -37,8 +37,15 @@ jobs:
           distribution: 'temurin'
           cache: 'maven'
 
-      - name: Build and run all tests
-        run: mvn clean verify
+      - name: Run unit tests
+        run: mvn test -Dtest="*Test,*Tests" -DfailIfNoTests=false
+        env:
+          DB_URL:  jdbc:postgresql://localhost:5432/shopease_test
+          DB_USER: postgres
+          DB_PASS: postgres
+
+      - name: Run integration tests
+        run: mvn verify -DskipUnitTests=true
         env:
           DB_URL:  jdbc:postgresql://localhost:5432/shopease_test
           DB_USER: postgres
@@ -50,3 +57,14 @@ jobs:
         with:
           name: surefire-reports
           path: target/surefire-reports/
+
+      - name: Upload test results summary
+        if: always()
+        run: |
+          echo "## Test Results" >> $GITHUB_STEP_SUMMARY
+          echo "| Metric | Value |" >> $GITHUB_STEP_SUMMARY
+          echo "|--------|-------|" >> $GITHUB_STEP_SUMMARY
+          TESTS=$(grep -oP 'Tests run: \K[0-9]+' target/surefire-reports/*.txt | paste -sd+ | bc 2>/dev/null || echo "N/A")
+          FAILURES=$(grep -oP 'Failures: \K[0-9]+' target/surefire-reports/*.txt | paste -sd+ | bc 2>/dev/null || echo "N/A")
+          echo "| Tests Run | $TESTS |" >> $GITHUB_STEP_SUMMARY
+          echo "| Failures | $FAILURES |" >> $GITHUB_STEP_SUMMARY
