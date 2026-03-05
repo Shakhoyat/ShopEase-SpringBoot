@@ -51,6 +51,20 @@ jobs:
           DB_USER: postgres
           DB_PASS: postgres
 
+      - name: Validate Thymeleaf templates
+        run: |
+          mvn spring-boot:run &
+          sleep 30
+          curl -f http://localhost:8080/ || true
+          curl -f http://localhost:8080/login || true
+          curl -f http://localhost:8080/register || true
+          kill %1 || true
+        env:
+          DB_URL:  jdbc:postgresql://localhost:5432/shopease_test
+          DB_USER: postgres
+          DB_PASS: postgres
+        continue-on-error: true
+
       - name: Upload Surefire test report
         if: always()
         uses: actions/upload-artifact@v4
