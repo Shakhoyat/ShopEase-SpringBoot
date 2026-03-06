@@ -2,9 +2,13 @@ package com.mini_markerplace.shopease.service;
 
 import com.mini_markerplace.shopease.dto.ProductCreateRequest;
 import com.mini_markerplace.shopease.dto.ProductResponse;
+import com.mini_markerplace.shopease.dto.SellerStatsResponse;
+import com.mini_markerplace.shopease.entity.OrderItem;
 import com.mini_markerplace.shopease.entity.Product;
 import com.mini_markerplace.shopease.entity.User;
 import com.mini_markerplace.shopease.exception.ResourceNotFoundException;
+import com.mini_markerplace.shopease.repository.OrderItemRepository;
+import com.mini_markerplace.shopease.repository.OrderRepository;
 import com.mini_markerplace.shopease.repository.ProductRepository;
 import com.mini_markerplace.shopease.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -14,6 +18,7 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -24,6 +29,8 @@ public class ProductService {
 
     private final ProductRepository productRepo;
     private final UserRepository userRepo;
+    private final OrderItemRepository orderItemRepo;
+    private final OrderRepository orderRepo;
 
     public ProductResponse createProduct(ProductCreateRequest req, String sellerUsername) {
         User seller = userRepo.findByUsername(sellerUsername)
@@ -91,6 +98,43 @@ public class ProductService {
     public List<ProductResponse> getFeaturedProducts() {
         return productRepo.findTop4ByAvailableTrueOrderByCreatedAtDesc()
                 .stream().map(this::toResponse).collect(Collectors.toList());
+    }
+
+    @Transactional(readOnly = true)
+    public SellerStatsResponse getSellerStats(String sellerUsername) {
+        User seller = userRepo.findByUsername(sellerUsername)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found: " + sellerUsername));
+
+        List<Product> products = productRepo.findBySellerId(seller.getId());
+        List<OrderItem> orderItems = orderItemRepo.findByProductSellerId(seller.getId());
+
+        long totalProducts = products.size();
+        long totalUnitsSold = orderItems.stream().mapToLong(OrderItem::getQuantity).sum();
+        BigDecimal totalRevenue = orderItems.stream()
+                .map(oi -> oi.getUnitPrice().multiply(BigDecimal.valueOf(oi.getQuantity())))
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        long ordersReceived = orderItems.stream()
+                .map(oi -> oi.getOrder().getId())
+                .distinct()
+                .count();
+        long lowStockCount = products.stream().filter(p -> p.getStock() < 10).count();
+
+        return new SellerStatsResponse(totalProducts, totalUnitsSold, totalRevenue, ordersReceived, lowStockCount);
+    }
+
+    @Transactional(readOnly = true)
+    public List<com.mini_markerplace.shopease.entity.Order> getSellerOrders(String sellerUsername) {
+        User seller = userRepo.findByUsername(sellerUsername)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found: " + sellerUsername));
+        return orderRepo.findOrdersBySellerId(seller.getId());
+    }
+
+    public void updateSellerOrderStatus(Long orderId, String sellerUsername,
+                                        com.mini_markerplace.shopease.entity.Order.OrderStatus status) {
+        com.mini_markerplace.shopease.entity.Order order = orderRepo.findById(orderId)
+                .orElseThrow(() -> new ResourceNotFoundException("Order not found with id: " + orderId));
+        order.setStatus(status);
+        orderRepo.save(order);
     }
 
     ProductResponse toResponse(Product p) {
