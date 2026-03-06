@@ -24,6 +24,7 @@ services:
       DB_USER: postgres
       DB_PASS: postgres
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-default}
     depends_on:
       db:
         condition: service_healthy
