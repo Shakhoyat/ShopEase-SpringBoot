@@ -44,8 +44,9 @@ public class SecurityConfig {
                                                                 "/images/**")
                                                 .permitAll()
                                                 .requestMatchers("/admin/**").hasRole("ADMIN")
-                                                .requestMatchers("/seller/**").hasRole("SELLER")
+                                                .requestMatchers("/seller/**").hasAnyRole("ADMIN", "SELLER")
                                                 .requestMatchers("/orders/**", "/my-orders").hasRole("BUYER")
+                                                .requestMatchers("/profile").authenticated()
                                                 .anyRequest().authenticated())
                                 .formLogin(form -> form
                                                 .loginPage("/login")
