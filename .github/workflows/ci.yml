@@ -100,3 +100,46 @@ jobs:
           DB_USER: postgres
           DB_PASS: postgres
         continue-on-error: true
+
+  docker-build:
+    name: Docker Build Verification
+    runs-on: ubuntu-latest
+    needs: build-and-test
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build Docker image
+        run: docker build -t shopease:test .
+
+      - name: Start services with Docker Compose
+        run: |
+          docker compose --profile dev up -d
+          sleep 40
+
+      - name: Verify app health
+        run: |
+          HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8080/)
+          echo "Home page status: $HTTP_CODE"
+          if [ "$HTTP_CODE" != "200" ]; then
+            echo "FAIL: App not responding"
+            docker compose logs app
+            exit 1
+          fi
+
+      - name: Verify admin page requires auth
+        run: |
+          HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8080/admin/users)
+          echo "Admin page status: $HTTP_CODE"
+          if [ "$HTTP_CODE" != "302" ]; then
+            echo "FAIL: Admin should redirect to login"
+            exit 1
+          fi
+
+      - name: Cleanup
+        if: always()
+        run: docker compose --profile dev down -v
