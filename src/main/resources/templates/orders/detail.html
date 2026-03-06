@@ -28,6 +28,41 @@
                 </div>
 
                 <div class="p-6">
+
+                    <!-- Status Timeline -->
+                    <div class="flex items-center justify-between mb-8 px-4">
+                        <!-- Pending -->
+                        <div class="flex flex-col items-center gap-2">
+                            <div th:classappend="${order.status.name() == 'PENDING' or order.status.name() == 'CONFIRMED' or order.status.name() == 'SHIPPED'} ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'"
+                                 class="w-10 h-10 rounded-full flex items-center justify-center">
+                                <i data-lucide="clock" class="w-5 h-5"></i>
+                            </div>
+                            <span class="text-xs font-medium">Pending</span>
+                        </div>
+                        <!-- Line 1 -->
+                        <div th:classappend="${order.status.name() == 'CONFIRMED' or order.status.name() == 'SHIPPED'} ? 'bg-primary' : 'bg-muted'"
+                             class="flex-1 h-0.5 mx-2"></div>
+                        <!-- Confirmed -->
+                        <div class="flex flex-col items-center gap-2">
+                            <div th:classappend="${order.status.name() == 'CONFIRMED' or order.status.name() == 'SHIPPED'} ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'"
+                                 class="w-10 h-10 rounded-full flex items-center justify-center">
+                                <i data-lucide="check" class="w-5 h-5"></i>
+                            </div>
+                            <span class="text-xs font-medium">Confirmed</span>
+                        </div>
+                        <!-- Line 2 -->
+                        <div th:classappend="${order.status.name() == 'SHIPPED'} ? 'bg-primary' : 'bg-muted'"
+                             class="flex-1 h-0.5 mx-2"></div>
+                        <!-- Shipped -->
+                        <div class="flex flex-col items-center gap-2">
+                            <div th:classappend="${order.status.name() == 'SHIPPED'} ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'"
+                                 class="w-10 h-10 rounded-full flex items-center justify-center">
+                                <i data-lucide="truck" class="w-5 h-5"></i>
+                            </div>
+                            <span class="text-xs font-medium">Shipped</span>
+                        </div>
+                    </div>
+
                     <!-- Order Summary -->
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
                         <div>
