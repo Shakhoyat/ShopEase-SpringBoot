@@ -2,17 +2,15 @@ package com.mini_markerplace.shopease.controller;
 
 import com.mini_markerplace.shopease.dto.ProductCreateRequest;
 import com.mini_markerplace.shopease.dto.ProductResponse;
+import com.mini_markerplace.shopease.dto.SellerStatsResponse;
+import com.mini_markerplace.shopease.entity.Order;
 import com.mini_markerplace.shopease.service.ProductService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.security.Principal;
@@ -28,7 +26,9 @@ public class SellerController {
     @GetMapping("/products")
     public String sellerProducts(Principal principal, Model model) {
         List<ProductResponse> products = productService.findBySellerUsername(principal.getName());
+        SellerStatsResponse stats = productService.getSellerStats(principal.getName());
         model.addAttribute("products", products);
+        model.addAttribute("stats", stats);
         model.addAttribute("productCreateRequest", new ProductCreateRequest());
         return "seller/products";
     }
@@ -39,7 +39,9 @@ public class SellerController {
             Model model, RedirectAttributes redirectAttributes) {
         if (result.hasErrors()) {
             List<ProductResponse> products = productService.findBySellerUsername(principal.getName());
+            SellerStatsResponse stats = productService.getSellerStats(principal.getName());
             model.addAttribute("products", products);
+            model.addAttribute("stats", stats);
             return "seller/products";
         }
 
@@ -49,7 +51,9 @@ public class SellerController {
             return "redirect:/seller/products";
         } catch (Exception e) {
             List<ProductResponse> products = productService.findBySellerUsername(principal.getName());
+            SellerStatsResponse stats = productService.getSellerStats(principal.getName());
             model.addAttribute("products", products);
+            model.addAttribute("stats", stats);
             model.addAttribute("error", e.getMessage());
             return "seller/products";
         }
@@ -65,5 +69,22 @@ public class SellerController {
             redirectAttributes.addFlashAttribute("error", e.getMessage());
         }
         return "redirect:/seller/products";
+    }
+
+    @GetMapping("/orders")
+    public String sellerOrders(Principal principal, Model model) {
+        List<Order> orders = productService.getSellerOrders(principal.getName());
+        model.addAttribute("orders", orders);
+        return "seller/orders";
+    }
+
+    @PostMapping("/orders/{id}/status")
+    public String updateOrderStatus(@PathVariable Long id,
+                                    @RequestParam Order.OrderStatus status,
+                                    Principal principal,
+                                    RedirectAttributes redirectAttributes) {
+        productService.updateSellerOrderStatus(id, principal.getName(), status);
+        redirectAttributes.addFlashAttribute("success", "Order status updated successfully!");
+        return "redirect:/seller/orders";
     }
 }

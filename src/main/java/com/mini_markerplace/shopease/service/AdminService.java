@@ -4,20 +4,20 @@ import com.mini_markerplace.shopease.dto.UserResponse;
 import com.mini_markerplace.shopease.entity.Order;
 import com.mini_markerplace.shopease.entity.User;
 import com.mini_markerplace.shopease.exception.ResourceNotFoundException;
+import com.mini_markerplace.shopease.repository.AuditLogRepository;
 import com.mini_markerplace.shopease.repository.OrderRepository;
+import com.mini_markerplace.shopease.repository.ProductRepository;
 import com.mini_markerplace.shopease.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
-/**
- * Admin-only service — manages users and provides a global view of all orders.
- * All methods are guarded by {@code @PreAuthorize("hasRole('ADMIN')")}.
- */
 @Service
 @RequiredArgsConstructor
 @Transactional
@@ -26,12 +26,9 @@ public class AdminService {
 
     private final UserRepository userRepo;
     private final OrderRepository orderRepo;
+    private final ProductRepository productRepo;
+    private final AuditLogRepository auditLogRepo;
 
-    /**
-     * List every registered user in the system.
-     *
-     * @return list of user DTOs
-     */
     @Transactional(readOnly = true)
     public List<UserResponse> listUsers() {
         return userRepo.findAll().stream()
@@ -39,12 +36,6 @@ public class AdminService {
                 .collect(Collectors.toList());
     }
 
-    /**
-     * Toggle a user's active status (active ↔ inactive).
-     *
-     * @param userId the ID of the user to toggle
-     * @return the updated user DTO
-     */
     public UserResponse toggleUserStatus(Long userId) {
         User user = userRepo.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + userId));
@@ -53,14 +44,30 @@ public class AdminService {
         return toResponse(saved);
     }
 
-    /**
-     * Retrieve all orders across all buyers, most recent first.
-     *
-     * @return list of all orders
-     */
     @Transactional(readOnly = true)
     public List<Order> listAllOrders() {
-        return orderRepo.findAll();
+        return orderRepo.findAllByOrderByCreatedAtDesc();
+    }
+
+    public void updateOrderStatus(Long orderId, Order.OrderStatus status) {
+        Order order = orderRepo.findById(orderId)
+                .orElseThrow(() -> new ResourceNotFoundException("Order not found with id: " + orderId));
+        order.setStatus(status);
+        orderRepo.save(order);
+    }
+
+    @Transactional(readOnly = true)
+    public Map<String, Object> getDashboardStats() {
+        Map<String, Object> stats = new HashMap<>();
+        stats.put("totalUsers", userRepo.count());
+        stats.put("totalProducts", productRepo.count());
+        stats.put("totalOrders", orderRepo.count());
+        stats.put("totalRevenue", orderRepo.sumTotalAmount());
+        stats.put("pendingOrders", orderRepo.countByStatus(Order.OrderStatus.PENDING));
+        stats.put("lowStockProducts", productRepo.countByStockLessThan(10));
+        stats.put("recentOrders", orderRepo.findTop5ByOrderByCreatedAtDesc());
+        stats.put("recentAuditLogs", auditLogRepo.findTop10ByOrderByCreatedAtDesc());
+        return stats;
     }
 
     private UserResponse toResponse(User user) {
@@ -72,7 +79,6 @@ public class AdminService {
                 user.getRoles().stream()
                         .map(r -> r.getName().name())
                         .collect(Collectors.toSet()),
-                user.getCreatedAt()
-        );
+                user.getCreatedAt());
     }
 }

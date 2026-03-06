@@ -12,4 +12,6 @@ public interface AuditLogRepository extends JpaRepository<AuditLog, Long> {
     List<AuditLog> findAllByOrderByCreatedAtDesc();
 
     List<AuditLog> findByActionOrderByCreatedAtDesc(String action);
+
+    List<AuditLog> findTop10ByOrderByCreatedAtDesc();
 }
