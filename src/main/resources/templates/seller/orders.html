@@ -1,58 +1,106 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<head th:replace="~{fragments/layout :: head('ShopEase - Seller Orders')}">
     <title>ShopEase - Seller Orders</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
-<body class="bg-light">
-<div class="container py-4">
-    <h1>Seller Orders</h1>
-    <a th:href="@{/seller/products}" class="btn btn-outline-secondary mb-3">Back to Products</a>
+<body class="min-h-screen flex flex-col bg-background text-foreground">
 
-    <div class="card" th:if="${orders != null and !orders.isEmpty()}">
-        <div class="card-body">
-            <table class="table">
-                <thead>
-                <tr>
-                    <th>Order ID</th>
-                    <th>Customer</th>
-                    <th>Total</th>
-                    <th>Status</th>
-                    <th>Date</th>
-                    <th>Actions</th>
-                </tr>
-                </thead>
-                <tbody>
-                <tr th:each="order : ${orders}">
-                    <td th:text="${order.id}"></td>
-                    <td th:text="${order.buyer.username}"></td>
-                    <td th:text="${'$' + order.totalAmount}"></td>
-                    <td><span class="badge bg-secondary" th:text="${order.status}"></span></td>
-                    <td th:text="${order.createdAt}"></td>
-                    <td>
-                        <form th:if="${order.status.name() == 'PENDING'}"
-                              th:action="@{/seller/orders/{id}/status(id=${order.id})}" method="post" style="display:inline;">
-                            <input type="hidden" name="status" value="CONFIRMED"/>
-                            <button type="submit" class="btn btn-sm btn-primary">Confirm</button>
-                        </form>
-                        <form th:if="${order.status.name() == 'CONFIRMED'}"
-                              th:action="@{/seller/orders/{id}/status(id=${order.id})}" method="post" style="display:inline;">
-                            <input type="hidden" name="status" value="SHIPPED"/>
-                            <button type="submit" class="btn btn-sm btn-success">Ship</button>
-                        </form>
-                    </td>
-                </tr>
-                </tbody>
-            </table>
+    <nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+    <main class="flex-1">
+        <div class="max-w-7xl mx-auto px-4 py-8">
+
+            <!-- Back Link -->
+            <div class="flex items-center gap-3 mb-6">
+                <a href="/seller/products" class="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                    Back to Products
+                </a>
+            </div>
+
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <h1 class="text-2xl font-bold">Seller Orders</h1>
+                    <p class="text-sm text-muted-foreground mt-1">Orders containing your products</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="inline-flex items-center rounded-full bg-primary/10 text-primary px-3 py-1 text-sm font-medium"
+                          th:text="${orders != null ? #lists.size(orders) : 0} + ' orders'">0 orders</span>
+                </div>
+            </div>
+
+            <div th:replace="~{fragments/layout :: toasts}"></div>
+
+            <!-- Info Card -->
+            <div class="rounded-lg border bg-blue-50 border-blue-200 p-4 flex items-start gap-3 mb-6">
+                <i data-lucide="info" class="w-5 h-5 text-blue-600 shrink-0 mt-0.5"></i>
+                <p class="text-sm text-blue-800">These are customer orders that include your products. You can update the status of orders as you process them.</p>
+            </div>
+
+            <!-- Empty State -->
+            <div th:if="${orders == null or orders.isEmpty()}" class="rounded-xl border bg-card shadow p-12 text-center">
+                <i data-lucide="inbox" class="w-12 h-12 mx-auto text-muted-foreground mb-4"></i>
+                <h3 class="text-lg font-semibold">No orders yet</h3>
+                <p class="text-muted-foreground mt-2">No orders found for your products.</p>
+            </div>
+
+            <!-- Orders Table -->
+            <div th:if="${orders != null and !orders.isEmpty()}" class="rounded-xl border bg-card shadow overflow-hidden">
+                <div class="overflow-auto">
+                    <table class="w-full caption-bottom text-sm">
+                        <thead class="bg-muted/50 border-b">
+                            <tr>
+                                <th class="p-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Order ID</th>
+                                <th class="p-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Customer</th>
+                                <th class="p-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Total</th>
+                                <th class="p-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Status</th>
+                                <th class="p-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Date</th>
+                                <th class="p-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="order : ${orders}" class="border-b hover:bg-muted/50 transition-colors">
+                                <td class="p-3 font-medium" th:text="'#' + ${order.id}">#1</td>
+                                <td class="p-3" th:text="${order.buyer.username}">customer</td>
+                                <td class="p-3 font-semibold" th:text="'$' + ${#numbers.formatDecimal(order.totalAmount, 1, 2)}">$0.00</td>
+                                <td class="p-3">
+                                    <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold"
+                                          th:classappend="${order.status.name() == 'PENDING'} ? 'bg-yellow-100 text-yellow-800' : (${order.status.name() == 'CONFIRMED'} ? 'bg-blue-100 text-blue-800' : 'bg-green-100 text-green-800')"
+                                          th:text="${order.status}">PENDING</span>
+                                </td>
+                                <td class="p-3 text-muted-foreground text-sm" th:text="${order.createdAt != null} ? ${#temporals.format(order.createdAt, 'yyyy-MM-dd HH:mm')} : 'N/A'">2026-01-01</td>
+                                <td class="p-3">
+                                    <form th:if="${order.status.name() == 'PENDING'}"
+                                          th:action="@{/seller/orders/{id}/status(id=${order.id})}" method="post" class="inline">
+                                        <input type="hidden" name="status" value="CONFIRMED"/>
+                                        <button type="submit"
+                                                class="inline-flex items-center gap-1 rounded-md bg-blue-100 text-blue-800 px-3 py-1.5 text-xs font-medium hover:bg-blue-200 transition-colors">
+                                            <i data-lucide="check" class="w-3 h-3"></i> Confirm
+                                        </button>
+                                    </form>
+                                    <form th:if="${order.status.name() == 'CONFIRMED'}"
+                                          th:action="@{/seller/orders/{id}/status(id=${order.id})}" method="post" class="inline">
+                                        <input type="hidden" name="status" value="SHIPPED"/>
+                                        <button type="submit"
+                                                class="inline-flex items-center gap-1 rounded-md bg-green-100 text-green-800 px-3 py-1.5 text-xs font-medium hover:bg-green-200 transition-colors">
+                                            <i data-lucide="truck" class="w-3 h-3"></i> Ship
+                                        </button>
+                                    </form>
+                                    <span th:if="${order.status.name() == 'SHIPPED'}" class="inline-flex items-center gap-1 text-green-600 text-xs font-medium">
+                                        <i data-lucide="check-circle" class="w-4 h-4"></i> Completed
+                                    </span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
         </div>
-    </div>
+    </main>
 
-    <div th:if="${orders == null or orders.isEmpty()}" class="text-center py-5">
-        <p class="text-muted">No orders found for your products.</p>
-    </div>
-</div>
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+
 </body>
 </html>
