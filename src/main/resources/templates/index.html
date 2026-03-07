@@ -64,8 +64,11 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                     <div th:each="product : ${featuredProducts}"
                          class="group rounded-xl border bg-card overflow-hidden hover:shadow-lg transition-shadow">
-                        <div class="h-48 bg-gradient-to-br from-slate-100 to-slate-200 flex items-center justify-center">
-                            <i data-lucide="package" class="w-16 h-16 text-muted-foreground"></i>
+                        <div th:with="cat=${product.category != null ? product.category : ''}" class="h-48 flex items-center justify-center"
+                             th:classappend="${cat == 'Electronics'} ? 'bg-gradient-to-br from-blue-100 to-indigo-200' : (${cat == 'Smartphones'} ? 'bg-gradient-to-br from-violet-100 to-purple-200' : (${cat.startsWith('Books')} ? 'bg-gradient-to-br from-amber-100 to-orange-200' : (${cat == 'Fitness'} ? 'bg-gradient-to-br from-green-100 to-emerald-200' : (${cat.startsWith('Home')} ? 'bg-gradient-to-br from-rose-100 to-pink-200' : (${cat == 'Fashion'} ? 'bg-gradient-to-br from-fuchsia-100 to-pink-200' : 'bg-gradient-to-br from-slate-100 to-slate-200')))))">
+                            <i th:data-lucide="${cat == 'Electronics'} ? 'monitor' : (${cat == 'Smartphones'} ? 'smartphone' : (${cat.startsWith('Books')} ? 'book-open' : (${cat == 'Fitness'} ? 'dumbbell' : (${cat.startsWith('Home')} ? 'lamp' : (${cat == 'Fashion'} ? 'shirt' : 'package')))))"
+                               th:classappend="${cat == 'Electronics'} ? 'text-blue-400' : (${cat == 'Smartphones'} ? 'text-violet-400' : (${cat.startsWith('Books')} ? 'text-amber-400' : (${cat == 'Fitness'} ? 'text-green-400' : (${cat.startsWith('Home')} ? 'text-rose-400' : (${cat == 'Fashion'} ? 'text-fuchsia-400' : 'text-muted-foreground')))))"
+                               class="w-16 h-16"></i>
                         </div>
                         <div class="p-4 space-y-2">
                             <h3 class="font-semibold line-clamp-1" th:text="${product.name}">Product Name</h3>

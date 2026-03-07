@@ -26,8 +26,11 @@
                 <!-- Left Column — Image -->
                 <div>
                     <div class="rounded-xl border bg-card overflow-hidden">
-                        <div class="aspect-square bg-gradient-to-br from-slate-100 to-slate-200 flex items-center justify-center">
-                            <i data-lucide="package" class="w-32 h-32 text-muted-foreground"></i>
+                        <div th:with="cat=${product.category != null ? product.category : ''}" class="aspect-square flex items-center justify-center"
+                             th:classappend="${cat == 'Electronics'} ? 'bg-gradient-to-br from-blue-100 to-indigo-200' : (${cat == 'Smartphones'} ? 'bg-gradient-to-br from-violet-100 to-purple-200' : (${cat.startsWith('Books')} ? 'bg-gradient-to-br from-amber-100 to-orange-200' : (${cat == 'Fitness'} ? 'bg-gradient-to-br from-green-100 to-emerald-200' : (${cat.startsWith('Home')} ? 'bg-gradient-to-br from-rose-100 to-pink-200' : (${cat == 'Fashion'} ? 'bg-gradient-to-br from-fuchsia-100 to-pink-200' : 'bg-gradient-to-br from-slate-100 to-slate-200')))))">
+                            <i th:data-lucide="${cat == 'Electronics'} ? 'monitor' : (${cat == 'Smartphones'} ? 'smartphone' : (${cat.startsWith('Books')} ? 'book-open' : (${cat == 'Fitness'} ? 'dumbbell' : (${cat.startsWith('Home')} ? 'lamp' : (${cat == 'Fashion'} ? 'shirt' : 'package')))))"
+                               th:classappend="${cat == 'Electronics'} ? 'text-blue-400' : (${cat == 'Smartphones'} ? 'text-violet-400' : (${cat.startsWith('Books')} ? 'text-amber-400' : (${cat == 'Fitness'} ? 'text-green-400' : (${cat.startsWith('Home')} ? 'text-rose-400' : (${cat == 'Fashion'} ? 'text-fuchsia-400' : 'text-muted-foreground')))))"
+                               class="w-32 h-32"></i>
                         </div>
                     </div>
                     <div class="mt-4" th:if="${product.category != null}">

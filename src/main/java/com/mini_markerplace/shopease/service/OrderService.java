@@ -101,7 +101,7 @@ public class OrderService {
     public List<Order> getMyOrders(String buyerUsername) {
         User buyer = userRepo.findByUsername(buyerUsername)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found: " + buyerUsername));
-        return orderRepo.findByBuyerIdOrderByCreatedAtDesc(buyer.getId());
+        return orderRepo.findByBuyerIdWithItemsOrderByCreatedAtDesc(buyer.getId());
     }
 
     /**
@@ -112,7 +112,7 @@ public class OrderService {
      */
     @Transactional(readOnly = true)
     public Order getOrderById(Long orderId) {
-        return orderRepo.findById(orderId)
+        return orderRepo.findByIdWithDetails(orderId)
                 .orElseThrow(() -> new ResourceNotFoundException("Order not found with id: " + orderId));
     }
 
