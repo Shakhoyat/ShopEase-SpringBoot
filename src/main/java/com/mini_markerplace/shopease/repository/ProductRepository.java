@@ -20,11 +20,11 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     List<Product> findBySellerUsername(String username);
 
     @Query("SELECT p FROM Product p WHERE p.available = true " +
-           "AND (:search IS NULL OR LOWER(p.name) LIKE LOWER(CONCAT('%', :search, '%'))) " +
-           "AND (:category IS NULL OR p.category = :category)")
+            "AND (:search IS NULL OR LOWER(p.name) LIKE LOWER(CONCAT('%', COALESCE(:search, ''), '%'))) " +
+            "AND (:category IS NULL OR p.category = :category)")
     Page<Product> searchProducts(@Param("search") String search,
-                                @Param("category") String category,
-                                Pageable pageable);
+            @Param("category") String category,
+            Pageable pageable);
 
     @Query("SELECT DISTINCT p.category FROM Product p WHERE p.category IS NOT NULL ORDER BY p.category")
     List<String> findAllCategories();
