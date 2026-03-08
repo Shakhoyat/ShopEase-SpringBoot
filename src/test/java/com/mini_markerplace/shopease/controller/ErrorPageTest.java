@@ -28,62 +28,62 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Import(SecurityConfig.class)
 class ErrorPageTest {
 
-    @Autowired
-    private MockMvc mockMvc;
+        @Autowired
+        private MockMvc mockMvc;
 
-    @MockitoBean
-    private ProductService productService;
+        @MockitoBean
+        private ProductService productService;
 
-    @MockitoBean
-    private ProductRepository productRepository;
+        @MockitoBean
+        private ProductRepository productRepository;
 
-    @MockitoBean
-    private UserRepository userRepository;
+        @MockitoBean
+        private UserRepository userRepository;
 
-    @MockitoBean
-    private OrderRepository orderRepository;
+        @MockitoBean
+        private OrderRepository orderRepository;
 
-    @MockitoBean
-    private CustomUserDetailsService customUserDetailsService;
+        @MockitoBean
+        private CustomUserDetailsService customUserDetailsService;
 
-    @Test
-    @WithMockUser(roles = "BUYER")
-    void error404_rendersWithTailwindLayout() throws Exception {
-        when(productService.findById(999L))
-                .thenThrow(new ResourceNotFoundException("Product not found"));
+        @Test
+        @WithMockUser(roles = "BUYER")
+        void error404_rendersWithTailwindLayout() throws Exception {
+                when(productService.findById(999L))
+                                .thenThrow(new ResourceNotFoundException("Product not found"));
 
-        mockMvc.perform(get("/products/999"))
-                .andExpect(view().name("error/404"))
-                .andExpect(content().string(containsString("Not Found")))
-                .andExpect(content().string(containsString("cdn.tailwindcss.com")));
-    }
+                mockMvc.perform(get("/products/999"))
+                                .andExpect(view().name("error/404"))
+                                .andExpect(content().string(containsString("Not Found")))
+                                .andExpect(content().string(containsString("tailwind.css")));
+        }
 
-    @Test
-    @WithMockUser(roles = "BUYER")
-    void error403_showsAccessDenied() throws Exception {
-        mockMvc.perform(get("/admin/users"))
-                .andExpect(status().isForbidden());
-    }
+        @Test
+        @WithMockUser(roles = "BUYER")
+        void error403_showsAccessDenied() throws Exception {
+                mockMvc.perform(get("/admin/users"))
+                                .andExpect(status().isForbidden());
+        }
 
-    @Test
-    @WithMockUser(roles = "BUYER")
-    void error400_showsBadRequest() throws Exception {
-        when(productService.findById(1L))
-                .thenThrow(new InsufficientStockException("Not enough stock"));
+        @Test
+        @WithMockUser(roles = "BUYER")
+        void error400_showsBadRequest() throws Exception {
+                when(productService.findById(1L))
+                                .thenThrow(new InsufficientStockException("Not enough stock"));
 
-        mockMvc.perform(get("/products/1"))
-                .andExpect(view().name("error/400"))
-                .andExpect(content().string(containsString("Bad Request")));
-    }
+                mockMvc.perform(get("/products/1"))
+                                .andExpect(view().name("error/400"))
+                                .andExpect(content().string(containsString("Bad Request")));
+        }
 
-    @Test
-    @WithMockUser(roles = "BUYER")
-    void error500_showsServerError() throws Exception {
-        when(productService.findById(2L))
-                .thenThrow(new RuntimeException("Unexpected error"));
+        @Test
+        @WithMockUser(roles = "BUYER")
+        void error500_showsServerError() throws Exception {
+                when(productService.findById(2L))
+                                .thenThrow(new RuntimeException("Unexpected error"));
 
-        mockMvc.perform(get("/products/2"))
-                .andExpect(view().name("error/500"))
-                .andExpect(content().string(containsString("Server Error")));
-    }
+                mockMvc.perform(get("/products/2"))
+                                .andExpect(view().name("error/500"))
+                                .andExpect(content().string(containsString("Server Error")));
+        }
 }

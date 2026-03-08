@@ -29,8 +29,10 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 /**
- * Unit tests for the Phase-1 enhancement methods added to {@link ProductService}:
- * search(), getAllCategories(), getFeaturedProducts(), and category in createProduct.
+ * Unit tests for the Phase-1 enhancement methods added to
+ * {@link ProductService}:
+ * search(), getAllCategories(), getFeaturedProducts(), and category in
+ * createProduct.
  */
 @ExtendWith(MockitoExtension.class)
 class ProductServiceEnhancementTest {
@@ -81,13 +83,13 @@ class ProductServiceEnhancementTest {
         Pageable pageable = PageRequest.of(0, 10);
         Page<Product> page = new PageImpl<>(List.of(p), pageable, 1);
 
-        when(productRepo.searchProducts("bluetooth", null, pageable)).thenReturn(page);
+        when(productRepo.searchProducts("%bluetooth%", null, pageable)).thenReturn(page);
 
         Page<ProductResponse> result = productService.search("bluetooth", null, pageable);
 
         assertEquals(1, result.getTotalElements());
         assertEquals("Bluetooth Headphones", result.getContent().get(0).getName());
-        verify(productRepo).searchProducts("bluetooth", null, pageable);
+        verify(productRepo).searchProducts("%bluetooth%", null, pageable);
     }
 
     @Test
@@ -112,12 +114,12 @@ class ProductServiceEnhancementTest {
         Pageable pageable = PageRequest.of(0, 10);
         Page<Product> emptyPage = new PageImpl<>(List.of(), pageable, 0);
 
-        when(productRepo.searchProducts("headphones", "Fashion", pageable)).thenReturn(emptyPage);
+        when(productRepo.searchProducts("%headphones%", "Fashion", pageable)).thenReturn(emptyPage);
 
         Page<ProductResponse> result = productService.search("headphones", "Fashion", pageable);
 
         assertEquals(0, result.getTotalElements());
-        verify(productRepo).searchProducts("headphones", "Fashion", pageable);
+        verify(productRepo).searchProducts("%headphones%", "Fashion", pageable);
     }
 
     @Test
@@ -170,8 +172,7 @@ class ProductServiceEnhancementTest {
                 createProduct(1L, "Product A", "Electronics", seller),
                 createProduct(2L, "Product B", "Fitness", seller),
                 createProduct(3L, "Product C", "Fashion", seller),
-                createProduct(4L, "Product D", "Home & Kitchen", seller)
-        );
+                createProduct(4L, "Product D", "Home & Kitchen", seller));
 
         when(productRepo.findTop4ByAvailableTrueOrderByCreatedAtDesc()).thenReturn(products);
 
