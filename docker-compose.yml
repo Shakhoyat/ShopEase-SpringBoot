@@ -1,32 +1,29 @@
 services:
   db:
     image: postgres:15-alpine
-    profiles: ["dev", "prod"]
     environment:
-      POSTGRES_DB: shopease
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: ${POSTGRES_DB:-shopease}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
     ports:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres}"]
       interval: 10s
       timeout: 5s
       retries: 5
 
   app:
     build: .
-    profiles: ["dev", "prod"]
     ports:
       - "8080:8080"
     environment:
-      DB_URL: jdbc:postgresql://db:5432/shopease
-      DB_USER: postgres
-      DB_PASS: postgres
+      DB_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-shopease}
+      DB_USER: ${POSTGRES_USER:-postgres}
+      DB_PASS: ${POSTGRES_PASSWORD:-postgres}
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
-      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-default}
     depends_on:
       db:
         condition: service_healthy
