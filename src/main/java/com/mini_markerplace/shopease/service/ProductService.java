@@ -104,7 +104,8 @@ public class ProductService {
 
     @Transactional(readOnly = true)
     public Page<ProductResponse> search(String search, String category, Pageable pageable) {
-        return productRepo.searchProducts(search, category, pageable).map(this::toResponse);
+        String pattern = (search != null && !search.isBlank()) ? "%" + search.toLowerCase() + "%" : null;
+        return productRepo.searchProducts(pattern, category, pageable).map(this::toResponse);
     }
 
     @Transactional(readOnly = true)
@@ -148,7 +149,7 @@ public class ProductService {
     }
 
     public void updateSellerOrderStatus(Long orderId, String sellerUsername,
-                                        com.mini_markerplace.shopease.entity.Order.OrderStatus status) {
+            com.mini_markerplace.shopease.entity.Order.OrderStatus status) {
         com.mini_markerplace.shopease.entity.Order order = orderRepo.findById(orderId)
                 .orElseThrow(() -> new ResourceNotFoundException("Order not found with id: " + orderId));
         order.setStatus(status);
