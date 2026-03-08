@@ -8,6 +8,26 @@ A full-stack mini marketplace web application built with **Spring Boot 4**, **Th
 
 ---
 
+## Quick Start
+
+```bash
+# Windows PowerShell
+.\run.ps1 up          # build & start everything (Docker)
+.\run.ps1 down        # stop
+.\run.ps1 test        # run all 125 tests
+.\run.ps1 help        # list all commands
+
+# Linux / macOS / WSL
+make up               # build & start everything (Docker)
+make down             # stop
+make test             # run all 125 tests
+make help             # list all commands
+```
+
+App available at **http://localhost:8080** after `up`.
+
+---
+
 ## Table of Contents
 
 - [Features](#features)
@@ -15,6 +35,7 @@ A full-stack mini marketplace web application built with **Spring Boot 4**, **Th
 - [ER Diagram](#er-diagram)
 - [API Endpoints](#api-endpoints)
 - [Tech Stack](#tech-stack)
+- [Quick Start / Commands](#quick-start)
 - [Run Locally](#run-locally)
 - [Docker](#docker)
 - [CI/CD Pipeline](#cicd-pipeline)
@@ -243,9 +264,30 @@ Multi-stage build for minimal image size:
 
 Starts both PostgreSQL and the Spring Boot app:
 
+```powershell
+# Windows (run.ps1 shortcuts)
+.\run.ps1 up           # build & start (detached)
+.\run.ps1 run          # start + stream logs
+.\run.ps1 down         # stop (keep data)
+.\run.ps1 clean        # stop + delete DB volume
+.\run.ps1 restart      # stop → start
+.\run.ps1 logs         # tail all logs
+.\run.ps1 logs-app     # tail app logs only
+.\run.ps1 db-shell     # open psql in container
+.\run.ps1 db-reset     # wipe DB and restart
+```
+
 ```bash
-docker compose up --build      # start
-docker compose down -v         # stop & clean
+# Linux / macOS / WSL (Makefile shortcuts)
+make up                # build & start (detached)
+make run               # start + stream logs
+make down              # stop (keep data)
+make clean             # stop + delete DB volume
+make restart           # stop → start
+make logs              # tail all logs
+make logs-app          # tail app logs only
+make db-shell          # open psql in container
+make db-reset          # wipe DB and restart
 ```
 
 Environment variables are read from `.env` (not committed to git).
