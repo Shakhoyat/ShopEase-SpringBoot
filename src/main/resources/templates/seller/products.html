@@ -168,6 +168,10 @@
                                                class="inline-flex items-center justify-center rounded-md border border-input bg-background px-3 py-1.5 text-xs font-medium shadow-sm hover:bg-accent transition-colors">
                                                 View
                                             </a>
+                                            <a th:href="@{/seller/products/{id}/edit(id=${product.id})}"
+                                               class="inline-flex items-center justify-center rounded-md border border-input bg-background px-3 py-1.5 text-xs font-medium shadow-sm hover:bg-accent transition-colors">
+                                                Edit
+                                            </a>
                                             <form th:action="@{/seller/products/{id}/delete(id=${product.id})}" method="post" class="inline"
                                                   onsubmit="return confirm('Are you sure you want to delete this product?');">
                                                 <button type="submit"
