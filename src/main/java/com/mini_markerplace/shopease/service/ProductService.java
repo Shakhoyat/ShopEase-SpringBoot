@@ -73,6 +73,24 @@ public class ProductService {
                 .collect(java.util.stream.Collectors.toList());
     }
 
+    public ProductResponse updateProduct(Long id, ProductCreateRequest req, String sellerUsername) {
+        Product product = productRepo.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Product not found with id: " + id));
+
+        if (!product.getSeller().getUsername().equals(sellerUsername)) {
+            throw new AccessDeniedException("You can only update your own products");
+        }
+
+        product.setName(req.getName());
+        product.setDescription(req.getDescription());
+        product.setCategory(req.getCategory());
+        product.setPrice(req.getPrice());
+        product.setStock(req.getStock());
+        product.setAvailable(req.getStock() > 0);
+
+        return toResponse(productRepo.save(product));
+    }
+
     public void deleteById(Long id, String sellerUsername) {
         Product product = productRepo.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Product not found with id: " + id));

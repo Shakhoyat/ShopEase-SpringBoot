@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('ShopEase - Edit Product')}">
+    <title>ShopEase - Edit Product</title>
+</head>
+<body class="min-h-screen flex flex-col bg-background text-foreground">
+
+    <nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+    <main class="flex-1">
+        <div class="max-w-2xl mx-auto px-4 py-8">
+
+            <div class="flex items-center gap-3 mb-8">
+                <i data-lucide="edit" class="w-8 h-8 text-primary"></i>
+                <h1 class="text-3xl font-bold">Edit Product</h1>
+            </div>
+
+            <div th:if="${error}" class="rounded-lg border border-destructive/50 bg-destructive/10 p-4 mb-6">
+                <p class="text-sm text-destructive" th:text="${error}"></p>
+            </div>
+
+            <div class="rounded-lg border bg-card p-6 shadow-sm">
+                <form th:action="@{/seller/products/{id}/edit(id=${productId})}" method="post"
+                      th:object="${productCreateRequest}">
+
+                    <div class="space-y-4">
+                        <div>
+                            <label for="name" class="block text-sm font-medium mb-1">Product Name</label>
+                            <input type="text" id="name" th:field="*{name}"
+                                   class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm" />
+                            <p th:if="${#fields.hasErrors('name')}" th:errors="*{name}"
+                               class="text-sm text-destructive mt-1"></p>
+                        </div>
+
+                        <div>
+                            <label for="description" class="block text-sm font-medium mb-1">Description</label>
+                            <textarea id="description" th:field="*{description}" rows="3"
+                                      class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"></textarea>
+                        </div>
+
+                        <div>
+                            <label for="category" class="block text-sm font-medium mb-1">Category</label>
+                            <input type="text" id="category" th:field="*{category}"
+                                   class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm" />
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label for="price" class="block text-sm font-medium mb-1">Price ($)</label>
+                                <input type="number" id="price" th:field="*{price}" step="0.01" min="0.01"
+                                       class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm" />
+                                <p th:if="${#fields.hasErrors('price')}" th:errors="*{price}"
+                                   class="text-sm text-destructive mt-1"></p>
+                            </div>
+                            <div>
+                                <label for="stock" class="block text-sm font-medium mb-1">Stock</label>
+                                <input type="number" id="stock" th:field="*{stock}" min="0"
+                                       class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm" />
+                                <p th:if="${#fields.hasErrors('stock')}" th:errors="*{stock}"
+                                   class="text-sm text-destructive mt-1"></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-3 mt-6">
+                        <button type="submit"
+                                class="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow hover:bg-primary/90 transition-colors">
+                            Save Changes
+                        </button>
+                        <a href="/seller/products"
+                           class="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium shadow-sm hover:bg-accent hover:text-accent-foreground transition-colors">
+                            Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+    <script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

@@ -43,11 +43,16 @@ public class SecurityConfig {
                                                 .requestMatchers("/", "/register", "/login", "/css/**", "/js/**",
                                                                 "/images/**")
                                                 .permitAll()
+                                                .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                                                .requestMatchers("/api/products/**").authenticated()
+                                                .requestMatchers("/api/orders/**").authenticated()
                                                 .requestMatchers("/admin/**").hasRole("ADMIN")
                                                 .requestMatchers("/seller/**").hasAnyRole("ADMIN", "SELLER")
                                                 .requestMatchers("/orders/**", "/my-orders").hasRole("BUYER")
                                                 .requestMatchers("/profile").authenticated()
                                                 .anyRequest().authenticated())
+                                .csrf(csrf -> csrf
+                                                .ignoringRequestMatchers("/api/**"))
                                 .formLogin(form -> form
                                                 .loginPage("/login")
                                                 .defaultSuccessUrl("/products", true)

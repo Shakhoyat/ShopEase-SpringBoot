@@ -59,6 +59,37 @@ public class SellerController {
         }
     }
 
+    @GetMapping("/products/{id}/edit")
+    public String editProductForm(@PathVariable Long id, Principal principal, Model model) {
+        ProductResponse product = productService.findById(id);
+        ProductCreateRequest editRequest = new ProductCreateRequest(
+                product.getName(), product.getDescription(), product.getCategory(),
+                product.getPrice(), product.getStock());
+        model.addAttribute("productCreateRequest", editRequest);
+        model.addAttribute("productId", id);
+        return "seller/edit-product";
+    }
+
+    @PostMapping("/products/{id}/edit")
+    public String updateProduct(@PathVariable Long id,
+                                @Valid @ModelAttribute("productCreateRequest") ProductCreateRequest request,
+                                BindingResult result, Principal principal,
+                                Model model, RedirectAttributes redirectAttributes) {
+        if (result.hasErrors()) {
+            model.addAttribute("productId", id);
+            return "seller/edit-product";
+        }
+        try {
+            productService.updateProduct(id, request, principal.getName());
+            redirectAttributes.addFlashAttribute("success", "Product updated successfully!");
+            return "redirect:/seller/products";
+        } catch (Exception e) {
+            model.addAttribute("productId", id);
+            model.addAttribute("error", e.getMessage());
+            return "seller/edit-product";
+        }
+    }
+
     @PostMapping("/products/{id}/delete")
     public String deleteProduct(@PathVariable Long id, Principal principal,
             RedirectAttributes redirectAttributes) {
