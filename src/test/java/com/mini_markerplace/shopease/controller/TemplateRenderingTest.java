@@ -2,11 +2,9 @@ package com.mini_markerplace.shopease.controller;
 
 import com.mini_markerplace.shopease.config.SecurityConfig;
 import com.mini_markerplace.shopease.dto.ProductResponse;
-import com.mini_markerplace.shopease.repository.OrderRepository;
-import com.mini_markerplace.shopease.repository.ProductRepository;
-import com.mini_markerplace.shopease.repository.UserRepository;
 import com.mini_markerplace.shopease.service.CustomUserDetailsService;
 import com.mini_markerplace.shopease.service.ProductService;
+import com.mini_markerplace.shopease.service.ProfileService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -20,6 +18,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.mockito.ArgumentMatchers.any;
@@ -38,21 +37,14 @@ class TemplateRenderingTest {
     private ProductService productService;
 
     @MockitoBean
-    private ProductRepository productRepository;
-
-    @MockitoBean
-    private UserRepository userRepository;
-
-    @MockitoBean
-    private OrderRepository orderRepository;
+    private ProfileService profileService;
 
     @MockitoBean
     private CustomUserDetailsService customUserDetailsService;
 
     private void stubHomeData() {
-        when(productRepository.countByAvailableTrue()).thenReturn(10L);
-        when(userRepository.countSellers()).thenReturn(2L);
-        when(orderRepository.count()).thenReturn(5L);
+        when(profileService.getHomepageStats()).thenReturn(
+                Map.of("productCount", 10L, "sellerCount", 2L, "orderCount", 5L));
         when(productService.getFeaturedProducts()).thenReturn(List.of());
         when(productService.getAllCategories()).thenReturn(List.of("Electronics", "Books"));
     }

@@ -44,7 +44,7 @@ class UserServiceTest {
         request.setUsername("testbuyer");
         request.setEmail("buyer@test.com");
         request.setPassword("password123");
-        request.setRole("BUYER");
+        request.setRole(RegisterRequest.AllowedRole.BUYER);
 
         Role buyerRole = new Role();
         buyerRole.setId(1L);
@@ -84,7 +84,7 @@ class UserServiceTest {
         request.setUsername("existinguser");
         request.setEmail("new@test.com");
         request.setPassword("password123");
-        request.setRole("BUYER");
+        request.setRole(RegisterRequest.AllowedRole.BUYER);
 
         when(userRepo.existsByUsername("existinguser")).thenReturn(true);
 
@@ -98,22 +98,11 @@ class UserServiceTest {
     }
 
     @Test
-    void register_invalidRole_throwsException() {
-        // Arrange
-        RegisterRequest request = new RegisterRequest();
-        request.setUsername("newuser");
-        request.setEmail("new@test.com");
-        request.setPassword("password123");
-        request.setRole("INVALID_ROLE");
-
-        when(userRepo.existsByUsername("newuser")).thenReturn(false);
-        when(userRepo.existsByEmail("new@test.com")).thenReturn(false);
-
-        // Act & Assert
-        assertThrows(
-                IllegalArgumentException.class,
-                () -> userService.register(request)
-        );
-        verify(userRepo, never()).save(any(User.class));
+    void register_allowedRolesDoNotIncludeAdmin() {
+        // Verify that AllowedRole enum cannot be ADMIN — ADMIN must not be self-assignable
+        for (RegisterRequest.AllowedRole role : RegisterRequest.AllowedRole.values()) {
+            assertNotEquals("ADMIN", role.name(),
+                    "AllowedRole must not contain ADMIN — privilege escalation guard");
+        }
     }
 }

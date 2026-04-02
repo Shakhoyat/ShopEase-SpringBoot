@@ -4,7 +4,6 @@ import com.mini_markerplace.shopease.dto.SellerStatsResponse;
 import com.mini_markerplace.shopease.entity.*;
 import com.mini_markerplace.shopease.exception.ResourceNotFoundException;
 import com.mini_markerplace.shopease.repository.OrderItemRepository;
-import com.mini_markerplace.shopease.repository.OrderRepository;
 import com.mini_markerplace.shopease.repository.ProductRepository;
 import com.mini_markerplace.shopease.repository.UserRepository;
 import org.junit.jupiter.api.Test;
@@ -31,9 +30,6 @@ class ProductServiceSellerStatsTest {
 
     @Mock
     private OrderItemRepository orderItemRepo;
-
-    @Mock
-    private OrderRepository orderRepo;
 
     @InjectMocks
     private ProductService productService;

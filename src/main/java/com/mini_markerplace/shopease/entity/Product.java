@@ -9,7 +9,11 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "products")
+@Table(name = "products", indexes = {
+    @Index(name = "idx_products_seller_id", columnList = "seller_id"),
+    @Index(name = "idx_products_category", columnList = "category"),
+    @Index(name = "idx_products_available", columnList = "is_available")
+})
 @Data
 @NoArgsConstructor
 public class Product {
@@ -17,6 +21,9 @@ public class Product {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Version
+    private Long version;
 
     @Column(nullable = false, length = 100)
     private String name;

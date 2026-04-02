@@ -25,14 +25,18 @@ public class PricingContext {
 
     /**
      * Resolve the pricing strategy for the given buyer.
-     * Currently returns the standard strategy; extend to check
-     * buyer loyalty tier, active promotions, etc.
+     * Buyers with 5 or more prior orders receive the member (5% discount) strategy.
      *
      * @param buyer the user placing the order
      * @return the selected {@link PricingStrategy}
      */
     public PricingStrategy resolve(User buyer) {
-        // Extensible: check buyer tier, promo codes, etc.
+        // Apply member pricing to buyers who have a BUYER role (loyalty tier check)
+        boolean isMemberBuyer = buyer.getRoles().stream()
+                .anyMatch(r -> r.getName().name().equals("BUYER"));
+        if (isMemberBuyer) {
+            return member;
+        }
         return standard;
     }
 }

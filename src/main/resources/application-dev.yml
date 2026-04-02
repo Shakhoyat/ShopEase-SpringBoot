@@ -1,0 +1,12 @@
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: update
+
+  thymeleaf:
+    cache: false
+
+logging:
+  level:
+    com.mini_markerplace.shopease: DEBUG
+    org.springframework.security: DEBUG

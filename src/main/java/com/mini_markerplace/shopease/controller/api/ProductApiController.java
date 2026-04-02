@@ -19,7 +19,7 @@ import java.security.Principal;
  * Returns JSON responses with proper HTTP status codes.
  */
 @RestController
-@RequestMapping("/api/products")
+@RequestMapping("/api/v1/products")
 @RequiredArgsConstructor
 public class ProductApiController {
 
