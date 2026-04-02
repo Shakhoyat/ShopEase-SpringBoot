@@ -3,10 +3,8 @@ package com.mini_markerplace.shopease.controller;
 import com.mini_markerplace.shopease.config.SecurityConfig;
 import com.mini_markerplace.shopease.entity.Role;
 import com.mini_markerplace.shopease.entity.User;
-import com.mini_markerplace.shopease.repository.OrderRepository;
-import com.mini_markerplace.shopease.repository.ProductRepository;
-import com.mini_markerplace.shopease.repository.UserRepository;
 import com.mini_markerplace.shopease.service.CustomUserDetailsService;
+import com.mini_markerplace.shopease.service.ProfileService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -16,8 +14,8 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Optional;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Set;
 
 import static org.mockito.Mockito.when;
@@ -32,13 +30,7 @@ class ProfileControllerTest {
     private MockMvc mockMvc;
 
     @MockitoBean
-    private UserRepository userRepo;
-
-    @MockitoBean
-    private OrderRepository orderRepo;
-
-    @MockitoBean
-    private ProductRepository productRepo;
+    private ProfileService profileService;
 
     @MockitoBean
     private CustomUserDetailsService customUserDetailsService;
@@ -71,8 +63,10 @@ class ProfileControllerTest {
     @WithMockUser(username = "buyer1")
     void profile_authenticated_returnsOk() throws Exception {
         User buyer = createBuyer();
-        when(userRepo.findByUsername("buyer1")).thenReturn(Optional.of(buyer));
-        when(orderRepo.findByBuyerId(1L)).thenReturn(List.of());
+        Map<String, Object> data = new HashMap<>();
+        data.put("user", buyer);
+        data.put("orderCount", 0);
+        when(profileService.getProfileData("buyer1")).thenReturn(data);
 
         mockMvc.perform(get("/profile"))
                 .andExpect(status().isOk())
@@ -90,8 +84,10 @@ class ProfileControllerTest {
     @WithMockUser(username = "buyer1")
     void profile_asBuyer_hasOrderCount() throws Exception {
         User buyer = createBuyer();
-        when(userRepo.findByUsername("buyer1")).thenReturn(Optional.of(buyer));
-        when(orderRepo.findByBuyerId(1L)).thenReturn(List.of());
+        Map<String, Object> data = new HashMap<>();
+        data.put("user", buyer);
+        data.put("orderCount", 0);
+        when(profileService.getProfileData("buyer1")).thenReturn(data);
 
         mockMvc.perform(get("/profile"))
                 .andExpect(status().isOk())
@@ -102,8 +98,10 @@ class ProfileControllerTest {
     @WithMockUser(username = "seller1")
     void profile_asSeller_hasProductCount() throws Exception {
         User seller = createSeller();
-        when(userRepo.findByUsername("seller1")).thenReturn(Optional.of(seller));
-        when(productRepo.findBySellerId(2L)).thenReturn(List.of());
+        Map<String, Object> data = new HashMap<>();
+        data.put("user", seller);
+        data.put("productCount", 0);
+        when(profileService.getProfileData("seller1")).thenReturn(data);
 
         mockMvc.perform(get("/profile"))
                 .andExpect(status().isOk())
@@ -114,8 +112,10 @@ class ProfileControllerTest {
     @WithMockUser(username = "buyer1")
     void profile_containsUserInfo() throws Exception {
         User buyer = createBuyer();
-        when(userRepo.findByUsername("buyer1")).thenReturn(Optional.of(buyer));
-        when(orderRepo.findByBuyerId(1L)).thenReturn(List.of());
+        Map<String, Object> data = new HashMap<>();
+        data.put("user", buyer);
+        data.put("orderCount", 0);
+        when(profileService.getProfileData("buyer1")).thenReturn(data);
 
         mockMvc.perform(get("/profile"))
                 .andExpect(status().isOk())

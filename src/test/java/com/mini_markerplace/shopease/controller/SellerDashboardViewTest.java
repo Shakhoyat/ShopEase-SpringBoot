@@ -6,6 +6,7 @@ import com.mini_markerplace.shopease.dto.SellerStatsResponse;
 import com.mini_markerplace.shopease.entity.Order;
 import com.mini_markerplace.shopease.entity.User;
 import com.mini_markerplace.shopease.service.CustomUserDetailsService;
+import com.mini_markerplace.shopease.service.OrderService;
 import com.mini_markerplace.shopease.service.ProductService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,6 +34,9 @@ class SellerDashboardViewTest {
 
     @MockitoBean
     private ProductService productService;
+
+    @MockitoBean
+    private OrderService orderService;
 
     @MockitoBean
     private CustomUserDetailsService customUserDetailsService;
@@ -109,7 +113,7 @@ class SellerDashboardViewTest {
         buyer.setUsername("buyer1");
         order.setBuyer(buyer);
 
-        when(productService.getSellerOrders("seller1")).thenReturn(List.of(order));
+        when(orderService.getSellerOrders("seller1")).thenReturn(List.of(order));
 
         mockMvc.perform(get("/seller/orders"))
                 .andExpect(status().isOk())
@@ -120,7 +124,7 @@ class SellerDashboardViewTest {
     @Test
     @WithMockUser(username = "seller1", roles = "SELLER")
     void sellerOrders_emptyState_showsMessage() throws Exception {
-        when(productService.getSellerOrders("seller1")).thenReturn(List.of());
+        when(orderService.getSellerOrders("seller1")).thenReturn(List.of());
 
         mockMvc.perform(get("/seller/orders"))
                 .andExpect(status().isOk())

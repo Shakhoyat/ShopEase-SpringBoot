@@ -13,6 +13,7 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter;
 
 /**
  * Hardened SecurityConfig — role-based URL restrictions and method-level
@@ -43,16 +44,25 @@ public class SecurityConfig {
                                                 .requestMatchers("/", "/register", "/login", "/css/**", "/js/**",
                                                                 "/images/**")
                                                 .permitAll()
-                                                .requestMatchers("/api/admin/**").hasRole("ADMIN")
-                                                .requestMatchers("/api/products/**").authenticated()
-                                                .requestMatchers("/api/orders/**").authenticated()
+                                                // P3-6: Actuator health is public; all other actuator endpoints require ADMIN
+                                                .requestMatchers("/actuator/health").permitAll()
+                                                .requestMatchers("/actuator/**").hasRole("ADMIN")
+                                                .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
+                                                .requestMatchers("/api/v1/products/**").authenticated()
+                                                .requestMatchers("/api/v1/orders/**").authenticated()
                                                 .requestMatchers("/admin/**").hasRole("ADMIN")
                                                 .requestMatchers("/seller/**").hasAnyRole("ADMIN", "SELLER")
                                                 .requestMatchers("/orders/**", "/my-orders").hasRole("BUYER")
                                                 .requestMatchers("/profile").authenticated()
                                                 .anyRequest().authenticated())
                                 .csrf(csrf -> csrf
-                                                .ignoringRequestMatchers("/api/**"))
+                                                .ignoringRequestMatchers("/api/v1/**"))
+                                // P3-10: Security headers (HTTPS enforcement should be done at reverse-proxy level in prod)
+                                .headers(headers -> headers
+                                                .contentSecurityPolicy(csp -> csp
+                                                                .policyDirectives("default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'"))
+                                                .referrerPolicy(rp -> rp
+                                                                .policy(ReferrerPolicyHeaderWriter.ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN)))
                                 .formLogin(form -> form
                                                 .loginPage("/login")
                                                 .defaultSuccessUrl("/products", true)

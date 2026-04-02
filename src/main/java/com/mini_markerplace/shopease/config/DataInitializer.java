@@ -7,6 +7,7 @@ import com.mini_markerplace.shopease.repository.ProductRepository;
 import com.mini_markerplace.shopease.repository.RoleRepository;
 import com.mini_markerplace.shopease.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -25,6 +26,15 @@ public class DataInitializer implements ApplicationRunner {
     private final ProductRepository productRepo;
     private final PasswordEncoder encoder;
 
+    @Value("${seed.admin.password:#{null}}")
+    private String adminPassword;
+
+    @Value("${seed.seller.password:#{null}}")
+    private String sellerPassword;
+
+    @Value("${seed.buyer.password:#{null}}")
+    private String buyerPassword;
+
     @Override
     public void run(ApplicationArguments args) {
         // Seed roles if they don't exist
@@ -36,15 +46,18 @@ public class DataInitializer implements ApplicationRunner {
             }
         });
 
-        // Seed admin user if not present
-        seedUser("admin", "admin@shopease.com", "admin123", Role.RoleName.ADMIN);
+        // Seed admin user if not present (password from env: SEED_ADMIN_PASSWORD)
+        String resolvedAdminPw = adminPassword != null ? adminPassword : "admin_change_me_" + System.nanoTime();
+        seedUser("admin", "admin@shopease.com", resolvedAdminPw, Role.RoleName.ADMIN);
 
-        // Seed sellers
-        User techstore = seedUser("techstore", "techstore@shopease.com", "seller123", Role.RoleName.SELLER);
-        User fashionhub = seedUser("fashionhub", "fashionhub@shopease.com", "seller123", Role.RoleName.SELLER);
+        // Seed sellers (password from env: SEED_SELLER_PASSWORD)
+        String resolvedSellerPw = sellerPassword != null ? sellerPassword : "seller_change_me_" + System.nanoTime();
+        User techstore = seedUser("techstore", "techstore@shopease.com", resolvedSellerPw, Role.RoleName.SELLER);
+        User fashionhub = seedUser("fashionhub", "fashionhub@shopease.com", resolvedSellerPw, Role.RoleName.SELLER);
 
-        // Seed buyer
-        seedUser("buyer1", "buyer1@shopease.com", "buyer123", Role.RoleName.BUYER);
+        // Seed buyer (password from env: SEED_BUYER_PASSWORD)
+        String resolvedBuyerPw = buyerPassword != null ? buyerPassword : "buyer_change_me_" + System.nanoTime();
+        seedUser("buyer1", "buyer1@shopease.com", resolvedBuyerPw, Role.RoleName.BUYER);
 
         // Seed products only if none exist
         if (productRepo.count() == 0 && techstore != null && fashionhub != null) {

@@ -33,12 +33,7 @@ public class UserService {
             throw new DuplicateResourceException("Email '" + request.getEmail() + "' is already registered");
         }
 
-        Role.RoleName roleName;
-        try {
-            roleName = Role.RoleName.valueOf(request.getRole().toUpperCase());
-        } catch (IllegalArgumentException e) {
-            throw new IllegalArgumentException("Invalid role: " + request.getRole());
-        }
+        Role.RoleName roleName = Role.RoleName.valueOf(request.getRole().name());
 
         Role role = roleRepo.findByName(roleName)
                 .orElseThrow(() -> new ResourceNotFoundException("Role not found: " + roleName));

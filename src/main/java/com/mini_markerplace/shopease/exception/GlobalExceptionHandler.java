@@ -2,6 +2,7 @@ package com.mini_markerplace.shopease.exception;
 
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.ui.Model;
@@ -9,36 +10,34 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 
-import java.time.LocalDateTime;
-import java.util.LinkedHashMap;
-import java.util.Map;
+import java.net.URI;
+import java.time.Instant;
 import java.util.stream.Collectors;
 
 @ControllerAdvice
 public class GlobalExceptionHandler {
 
-    /* ── REST API error helpers ── */
+    private static final String PROBLEM_TYPE_BASE = "https://shopease.example.com/problems/";
 
     private boolean isApiRequest(HttpServletRequest request) {
         return request.getRequestURI().startsWith("/api/");
     }
 
-    private ResponseEntity<Map<String, Object>> apiError(HttpStatus status, String message) {
-        Map<String, Object> body = new LinkedHashMap<>();
-        body.put("timestamp", LocalDateTime.now());
-        body.put("status", status.value());
-        body.put("error", status.getReasonPhrase());
-        body.put("message", message);
-        return ResponseEntity.status(status).body(body);
+    /** Build an RFC 7807 ProblemDetail response. */
+    private ResponseEntity<ProblemDetail> problemResponse(HttpStatus status, String type,
+                                                           String title, String detail) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(status, detail);
+        problem.setType(URI.create(PROBLEM_TYPE_BASE + type));
+        problem.setTitle(title);
+        problem.setProperty("timestamp", Instant.now());
+        return ResponseEntity.status(status).body(problem);
     }
-
-    /* ── Exception handlers ── */
 
     @ExceptionHandler(ResourceNotFoundException.class)
     public Object handleNotFound(ResourceNotFoundException ex, Model model,
                                  HttpServletRequest request) {
         if (isApiRequest(request)) {
-            return apiError(HttpStatus.NOT_FOUND, ex.getMessage());
+            return problemResponse(HttpStatus.NOT_FOUND, "not-found", "Resource Not Found", ex.getMessage());
         }
         model.addAttribute("error", ex.getMessage());
         return "error/404";
@@ -48,7 +47,8 @@ public class GlobalExceptionHandler {
     public Object handleAccessDenied(AccessDeniedException ex, Model model,
                                      HttpServletRequest request) {
         if (isApiRequest(request)) {
-            return apiError(HttpStatus.FORBIDDEN, "You do not have permission to access this resource.");
+            return problemResponse(HttpStatus.FORBIDDEN, "forbidden", "Access Denied",
+                    "You do not have permission to access this resource.");
         }
         model.addAttribute("error", "You do not have permission to access this resource.");
         return "error/403";
@@ -58,7 +58,7 @@ public class GlobalExceptionHandler {
     public Object handleDuplicate(DuplicateResourceException ex, Model model,
                                   HttpServletRequest request) {
         if (isApiRequest(request)) {
-            return apiError(HttpStatus.CONFLICT, ex.getMessage());
+            return problemResponse(HttpStatus.CONFLICT, "conflict", "Duplicate Resource", ex.getMessage());
         }
         model.addAttribute("error", ex.getMessage());
         return "error/400";
@@ -68,7 +68,7 @@ public class GlobalExceptionHandler {
     public Object handleInsufficientStock(InsufficientStockException ex, Model model,
                                           HttpServletRequest request) {
         if (isApiRequest(request)) {
-            return apiError(HttpStatus.BAD_REQUEST, ex.getMessage());
+            return problemResponse(HttpStatus.BAD_REQUEST, "insufficient-stock", "Insufficient Stock", ex.getMessage());
         }
         model.addAttribute("error", ex.getMessage());
         return "error/400";
@@ -81,7 +81,7 @@ public class GlobalExceptionHandler {
                 .map(fe -> fe.getField() + ": " + fe.getDefaultMessage())
                 .collect(Collectors.joining(", "));
         if (isApiRequest(request)) {
-            return apiError(HttpStatus.BAD_REQUEST, details);
+            return problemResponse(HttpStatus.BAD_REQUEST, "validation-error", "Validation Failed", details);
         }
         model.addAttribute("error", details);
         return "error/400";
@@ -91,7 +91,8 @@ public class GlobalExceptionHandler {
     public Object handleGeneral(Exception ex, Model model,
                                 HttpServletRequest request) {
         if (isApiRequest(request)) {
-            return apiError(HttpStatus.INTERNAL_SERVER_ERROR, "An unexpected error occurred.");
+            return problemResponse(HttpStatus.INTERNAL_SERVER_ERROR, "internal-error",
+                    "Internal Server Error", "An unexpected error occurred.");
         }
         model.addAttribute("error", "An unexpected error occurred. Please try again.");
         return "error/500";

@@ -8,10 +8,10 @@ import com.mini_markerplace.shopease.entity.Product;
 import com.mini_markerplace.shopease.entity.User;
 import com.mini_markerplace.shopease.exception.ResourceNotFoundException;
 import com.mini_markerplace.shopease.repository.OrderItemRepository;
-import com.mini_markerplace.shopease.repository.OrderRepository;
 import com.mini_markerplace.shopease.repository.ProductRepository;
 import com.mini_markerplace.shopease.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.AccessDeniedException;
@@ -30,7 +30,6 @@ public class ProductService {
     private final ProductRepository productRepo;
     private final UserRepository userRepo;
     private final OrderItemRepository orderItemRepo;
-    private final OrderRepository orderRepo;
 
     public ProductResponse createProduct(ProductCreateRequest req, String sellerUsername) {
         User seller = userRepo.findByUsername(sellerUsername)
@@ -108,11 +107,13 @@ public class ProductService {
     }
 
     @Transactional(readOnly = true)
+    @Cacheable("categories")
     public List<String> getAllCategories() {
         return productRepo.findAllCategories();
     }
 
     @Transactional(readOnly = true)
+    @Cacheable("featuredProducts")
     public List<ProductResponse> getFeaturedProducts() {
         return productRepo.findTop4ByAvailableTrueOrderByCreatedAtDesc()
                 .stream().map(this::toResponse).collect(Collectors.toList());
@@ -138,21 +139,6 @@ public class ProductService {
         long lowStockCount = products.stream().filter(p -> p.getStock() < 10).count();
 
         return new SellerStatsResponse(totalProducts, totalUnitsSold, totalRevenue, ordersReceived, lowStockCount);
-    }
-
-    @Transactional(readOnly = true)
-    public List<com.mini_markerplace.shopease.entity.Order> getSellerOrders(String sellerUsername) {
-        User seller = userRepo.findByUsername(sellerUsername)
-                .orElseThrow(() -> new ResourceNotFoundException("User not found: " + sellerUsername));
-        return orderRepo.findOrdersBySellerId(seller.getId());
-    }
-
-    public void updateSellerOrderStatus(Long orderId, String sellerUsername,
-                                        com.mini_markerplace.shopease.entity.Order.OrderStatus status) {
-        com.mini_markerplace.shopease.entity.Order order = orderRepo.findById(orderId)
-                .orElseThrow(() -> new ResourceNotFoundException("Order not found with id: " + orderId));
-        order.setStatus(status);
-        orderRepo.save(order);
     }
 
     ProductResponse toResponse(Product p) {

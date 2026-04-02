@@ -47,8 +47,8 @@ public class OrderController {
      * Display the order confirmation page after a successful purchase.
      */
     @GetMapping("/orders/{id}/confirm")
-    public String orderConfirmation(@PathVariable Long id, Model model) {
-        Order order = orderService.getOrderById(id);
+    public String orderConfirmation(@PathVariable Long id, Principal principal, Model model) {
+        Order order = orderService.getOrderById(id, principal.getName());
         model.addAttribute("order", order);
         return "orders/confirm";
     }
@@ -67,8 +67,8 @@ public class OrderController {
      * Display the detail view of a single order.
      */
     @GetMapping("/orders/{id}")
-    public String orderDetail(@PathVariable Long id, Model model) {
-        Order order = orderService.getOrderById(id);
+    public String orderDetail(@PathVariable Long id, Principal principal, Model model) {
+        Order order = orderService.getOrderById(id, principal.getName());
         model.addAttribute("order", order);
         return "orders/detail";
     }

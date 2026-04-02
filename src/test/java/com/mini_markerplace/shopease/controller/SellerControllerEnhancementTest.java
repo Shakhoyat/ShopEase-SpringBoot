@@ -5,6 +5,7 @@ import com.mini_markerplace.shopease.dto.ProductResponse;
 import com.mini_markerplace.shopease.dto.SellerStatsResponse;
 import com.mini_markerplace.shopease.entity.Order;
 import com.mini_markerplace.shopease.service.CustomUserDetailsService;
+import com.mini_markerplace.shopease.service.OrderService;
 import com.mini_markerplace.shopease.service.ProductService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -37,6 +38,9 @@ class SellerControllerEnhancementTest {
     private ProductService productService;
 
     @MockitoBean
+    private OrderService orderService;
+
+    @MockitoBean
     private CustomUserDetailsService customUserDetailsService;
 
     private SellerStatsResponse buildStats() {
@@ -65,7 +69,7 @@ class SellerControllerEnhancementTest {
     @Test
     @WithMockUser(username = "seller1", roles = "SELLER")
     void sellerOrders_asSeller_returnsOk() throws Exception {
-        when(productService.getSellerOrders("seller1")).thenReturn(List.of());
+        when(orderService.getSellerOrders("seller1")).thenReturn(List.of());
 
         mockMvc.perform(get("/seller/orders"))
                 .andExpect(status().isOk())
@@ -89,7 +93,7 @@ class SellerControllerEnhancementTest {
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/seller/orders"));
 
-        verify(productService).updateSellerOrderStatus(1L, "seller1", Order.OrderStatus.CONFIRMED);
+        verify(orderService).updateSellerOrderStatus(1L, "seller1", Order.OrderStatus.CONFIRMED);
     }
 
     @Test
