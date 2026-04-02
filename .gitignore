@@ -43,3 +43,13 @@ docker-compose.override.yml
 ### Node / Tailwind build tooling ###
 node_modules/
 package-lock.json
+
+### Dev artifacts (internal planning docs) ###
+*.log
+test-output.txt
+GAP_ANALYSIS_REPORT.md
+ShopEase_Enhancement_Blueprint.md
+ShopEase_Professional_Blueprint.md
+ShopEase_UI_UX_Improvement_Blueprint.md
+ShopEase_UI_UX_Improvement_Blueprint.md
+plan-git-recovery.md
