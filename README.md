@@ -1,362 +1,181 @@
-# ShopEase — Mini Marketplace
+# ShopEase
+> A multi-role e-commerce marketplace: buyers browse and order, sellers manage inventory, admins oversee the platform.
 
-A full-stack mini marketplace web application built with **Spring Boot 4**, **Thymeleaf**, **PostgreSQL**, and **Spring Security**. Supports three roles: **Admin**, **Seller**, and **Buyer**.
+[![Java 17](https://img.shields.io/badge/Java-17-orange)](https://openjdk.org/projects/jdk/17/)
+[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.0.3-brightgreen)](https://spring.io/projects/spring-boot)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15-blue)](https://www.postgresql.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
 
-> **Live URL:** _https://shopease-springboot.onrender.com_ (update after Render deployment)
->
-> **GitHub:** _https://github.com/Shakhoyat/ShopEase-SpringBoot_
+ShopEase is a Spring Boot monolith serving three roles (BUYER, SELLER, ADMIN) through both server-rendered Thymeleaf views and a versioned REST API (`/api/v1/**`). It handles product catalog management, order placement with atomic stock control, seller dashboards, and an admin panel — all in one deployment.
 
----
+## Tech Stack
 
-## Quick Start
-
-```bash
-# Windows PowerShell
-.\run.ps1 up          # build & start everything (Docker)
-.\run.ps1 down        # stop
-.\run.ps1 test        # run all 125 tests
-.\run.ps1 help        # list all commands
-
-# Linux / macOS / WSL
-make up               # build & start everything (Docker)
-make down             # stop
-make test             # run all 125 tests
-make help             # list all commands
-```
-
-App available at **http://localhost:8080** after `up`.
-
----
-
-## Table of Contents
-
-- [Features](#features)
-- [Architecture](#architecture)
-- [ER Diagram](#er-diagram)
-- [API Endpoints](#api-endpoints)
-- [Tech Stack](#tech-stack)
-- [Quick Start / Commands](#quick-start)
-- [Run Locally](#run-locally)
-- [Docker](#docker)
-- [CI/CD Pipeline](#cicd-pipeline)
-- [Testing](#testing)
-- [Team](#team)
-
----
-
-## Features
-
-| Role | Capabilities |
-|------|-------------|
-| **Buyer** | Browse products, search/filter, place orders, view order history, profile |
-| **Seller** | Product CRUD (create, read, update, delete), seller dashboard with stats, manage orders |
-| **Admin** | User management (toggle active), order management, dashboard with KPIs, audit logs |
-
-- **Spring Security** with BCrypt password encryption and role-based access control
-- **Event-driven architecture** — order placement triggers stock updates and audit logging
-- **Strategy Pattern** — extensible pricing (Standard, Member discount)
-- **REST API** alongside server-rendered Thymeleaf views
-
----
+| Layer        | Technology                     | Version |
+|--------------|--------------------------------|---------|
+| Backend      | Spring Boot (MVC)              | 4.0.3   |
+| Language     | Java                           | 17      |
+| Database     | PostgreSQL                     | 15      |
+| Auth         | Spring Security (session-based)| 6.x     |
+| Templates    | Thymeleaf                      | 3.x     |
+| Build        | Maven                          | 3.x     |
+| Rate Limiting| Bucket4j                       | 8.10.1  |
+| Monitoring   | Spring Actuator                | —       |
+| Test DB      | H2 (in-memory)                 | —       |
 
 ## Architecture
 
 ```
-┌──────────────┐     ┌──────────────────────────────────────────────────┐
-│   Browser    │────▶│                Spring Boot App                   │
-│  (Thymeleaf) │     │                                                  │
-└──────────────┘     │  ┌────────────┐  ┌───────────┐  ┌────────────┐  │
-                     │  │ Controllers│─▶│  Services  │─▶│Repositories│  │
-┌──────────────┐     │  │ (MVC+REST) │  │ (Business) │  │   (JPA)    │  │
-│  REST Client │────▶│  └────────────┘  └───────────┘  └────────────┘  │
-│  (JSON API)  │     │        │               │               │        │
-└──────────────┘     │        ▼               ▼               ▼        │
-                     │  ┌──────────┐   ┌───────────┐   ┌────────────┐  │
-                     │  │   DTOs   │   │  Events   │   │ PostgreSQL │  │
-                     │  └──────────┘   │ (Observer) │   │  Database  │  │
-                     │                 └───────────┘   └────────────┘  │
-                     │  ┌──────────────────────────────────────────┐   │
-                     │  │         Spring Security (RBAC)           │   │
-                     │  │    BCrypt · URL rules · @PreAuthorize    │   │
-                     │  └──────────────────────────────────────────┘   │
-                     └──────────────────────────────────────────────────┘
+HTTP Request
+     ↓
+Controller Layer    (@Controller / @RestController — routing only)
+     ↓
+Service Layer       (@Service — business logic, transactions, events)
+     ↓
+Repository Layer    (@Repository — JPA queries, locking)
+     ↓
+PostgreSQL
 ```
 
-**Layered Architecture:** Controller → Service → Repository → Database
+## Quick Start
 
-**Design Patterns:**
-- **Strategy Pattern** — `PricingContext` resolves pricing strategy at runtime
-- **Observer Pattern** — `OrderPlacedEvent` decouples stock/audit side-effects
-- **DAO Pattern** — Spring Data JPA repositories
-
----
-
-## ER Diagram
-
-```
-┌──────────┐       ┌─────────────┐       ┌──────────┐
-│  users   │──M:M──│ user_roles  │──M:1──│  roles   │
-│──────────│       │─────────────│       │──────────│
-│ id (PK)  │       │ user_id(FK) │       │ id (PK)  │
-│ username │       │ role_id(FK) │       │ name     │
-│ email    │       └─────────────┘       └──────────┘
-│ password │
-│ is_active│
-│ createdAt│
-└──────────┘
-     │ 1:M                    │ 1:M
-     ▼                        ▼
-┌──────────┐           ┌──────────┐
-│ products │           │  orders  │
-│──────────│           │──────────│
-│ id (PK)  │           │ id (PK)  │
-│ name     │           │ buyer_id │
-│ desc     │           │ status   │
-│ category │           │ total_amt│
-│ price    │           │ createdAt│
-│ stock    │           └──────────┘
-│ available│                │ 1:M
-│seller_id │                ▼
-│ createdAt│         ┌─────────────┐
-└──────────┘         │ order_items │
-      ▲              │─────────────│
-      │              │ id (PK)     │
-      └──── M:1 ─────│ order_id    │
-                     │ product_id  │
-                     │ quantity    │
-                     │ unit_price  │
-                     └─────────────┘
-
-┌─────────────┐
-│ audit_logs  │
-│─────────────│
-│ id (PK)     │
-│ action      │
-│ performedBy │
-│ details     │
-│ createdAt   │
-└─────────────┘
-```
-
-**Tables:** users, roles, user_roles, products, orders, order_items, audit_logs (7 total)
-
----
-
-## API Endpoints
-
-### Thymeleaf (Server-Rendered) Endpoints
-
-| Method | Path | Role | Description |
-|--------|------|------|-------------|
-| GET | `/` | Public | Home page with featured products |
-| GET | `/login` | Public | Login form |
-| GET | `/register` | Public | Registration form |
-| POST | `/register` | Public | Register new user |
-| GET | `/products` | Authenticated | Product listing with search/filter |
-| GET | `/products/{id}` | Authenticated | Product detail page |
-| POST | `/orders` | BUYER | Place an order |
-| GET | `/orders/{id}/confirm` | BUYER | Order confirmation |
-| GET | `/my-orders` | BUYER | Buyer's order history |
-| GET | `/orders/{id}` | BUYER | Order detail |
-| GET | `/seller/products` | SELLER | Seller's product dashboard |
-| POST | `/seller/products` | SELLER | Create product |
-| GET | `/seller/products/{id}/edit` | SELLER | Edit product form |
-| POST | `/seller/products/{id}/edit` | SELLER | Update product |
-| POST | `/seller/products/{id}/delete` | SELLER | Delete product |
-| GET | `/seller/orders` | SELLER | Seller's orders |
-| POST | `/seller/orders/{id}/status` | SELLER | Update order status |
-| GET | `/admin` | ADMIN | Admin dashboard |
-| GET | `/admin/users` | ADMIN | User management |
-| POST | `/admin/users/{id}/toggle` | ADMIN | Toggle user active status |
-| GET | `/admin/orders` | ADMIN | All orders |
-| POST | `/admin/orders/{id}/status` | ADMIN | Update order status |
-| GET | `/profile` | Authenticated | User profile |
-
-### REST API Endpoints (JSON)
-
-| Method | Path | Role | Status Codes | Description |
-|--------|------|------|-------------|-------------|
-| GET | `/api/products` | Authenticated | 200 | List products (paginated) |
-| GET | `/api/products/{id}` | Authenticated | 200, 404 | Get product by ID |
-| POST | `/api/products` | SELLER | 201, 400 | Create product |
-| PUT | `/api/products/{id}` | SELLER | 200, 403, 404 | Update product |
-| DELETE | `/api/products/{id}` | SELLER | 204, 403, 404 | Delete product |
-| POST | `/api/orders` | BUYER | 201, 400 | Place order |
-| GET | `/api/orders` | BUYER | 200 | Get my orders |
-| GET | `/api/orders/{id}` | Any | 200, 404 | Get order by ID |
-| PATCH | `/api/orders/{id}/status` | ADMIN/SELLER | 200, 404 | Update order status |
-| GET | `/api/admin/users` | ADMIN | 200 | List all users |
-| PATCH | `/api/admin/users/{id}/toggle` | ADMIN | 200, 404 | Toggle user status |
-| GET | `/api/admin/stats` | ADMIN | 200 | Dashboard statistics |
-
----
-
-## Tech Stack
-
-| Layer | Technology |
-|-------|-----------|
-| Backend | Spring Boot 4.0.3, Java 17 |
-| Security | Spring Security 6, BCrypt |
-| Database | PostgreSQL 15 |
-| ORM | Spring Data JPA / Hibernate |
-| Frontend | Thymeleaf, Tailwind CSS, Lucide Icons |
-| Testing | JUnit 5, Mockito, MockMvc, H2 |
-| Containerization | Docker, Docker Compose |
-| CI/CD | GitHub Actions |
-| Deployment | Render |
-
----
-
-## Run Locally
-
-### Prerequisites
-- Java 17+
-- Maven 3.9+
-- PostgreSQL 15+ (or use Docker)
-
-### Option 1: With Docker (Recommended)
+**Prerequisites:** Java 17, Maven 3.x, PostgreSQL 15
 
 ```bash
-docker compose up --build
+# Clone
+git clone https://github.com/Shakhoyat/ShopEase-SpringBoot
+cd ShopEase-SpringBoot
+
+# Configure database (edit application.yml or set env vars)
+# DB_URL=jdbc:postgresql://localhost:5432/shopease
+# DB_USER=postgres
+# DB_PASS=postgres
+
+# Create database
+psql -U postgres -c "CREATE DATABASE shopease;"
+
+# Run (uses dev profile by default)
+./mvnw spring-boot:run
+
+# App starts at http://localhost:8080
+# Default admin account seeded by DataInitializer on first run
 ```
 
-The app will be available at **http://localhost:8080**.
+## API Reference
 
-### Option 2: Without Docker
+All REST endpoints are under `/api/v1/`. Authentication uses Spring Security sessions — login first via the web form at `/login`, then use the session cookie.
 
-1. Create a PostgreSQL database:
-   ```sql
-   CREATE DATABASE shopease;
-   ```
-
-2. Set environment variables:
-   ```bash
-   export DB_URL=jdbc:postgresql://localhost:5432/shopease
-   export DB_USER=postgres
-   export DB_PASS=your_password
-   ```
-
-3. Build and run:
-   ```bash
-   ./mvnw spring-boot:run
-   ```
-
-### Default Accounts (seeded on first startup)
-
-| Username | Password | Role |
-|----------|----------|------|
-| admin | admin123 | ADMIN |
-| techstore | seller123 | SELLER |
-| fashionhub | seller123 | SELLER |
-| buyer1 | buyer123 | BUYER |
-
----
-
-## Docker
-
-### Dockerfile
-
-Multi-stage build for minimal image size:
-- **Stage 1:** Maven builder compiles the JAR
-- **Stage 2:** JRE-only runtime (~200MB)
-
-### docker-compose.yml
-
-Starts both PostgreSQL and the Spring Boot app:
-
-```powershell
-# Windows (run.ps1 shortcuts)
-.\run.ps1 up           # build & start (detached)
-.\run.ps1 run          # start + stream logs
-.\run.ps1 down         # stop (keep data)
-.\run.ps1 clean        # stop + delete DB volume
-.\run.ps1 restart      # stop → start
-.\run.ps1 logs         # tail all logs
-.\run.ps1 logs-app     # tail app logs only
-.\run.ps1 db-shell     # open psql in container
-.\run.ps1 db-reset     # wipe DB and restart
+**Auth (Web)**
+```
+GET  /login              Login page
+POST /register           Register new user (BUYER or SELLER)
+POST /logout             Logout
 ```
 
+**Products**
+```
+GET    /api/v1/products              List products (paginated + search)
+       ?page=0&size=12&search=widget&category=Electronics
+GET    /api/v1/products/{id}         Get single product
+POST   /api/v1/products              Create product (SELLER only)
+PUT    /api/v1/products/{id}         Update product (owner only)
+DELETE /api/v1/products/{id}         Delete product (owner only)
+```
+
+**Orders**
+```
+POST   /api/v1/orders                Place order (BUYER only)
+GET    /api/v1/orders                My orders, paginated
+GET    /api/v1/orders/{id}           Get order (own orders only; ADMIN sees all)
+PATCH  /api/v1/orders/{id}/status    Update status (ADMIN or SELLER)
+       ?status=CONFIRMED|SHIPPED
+```
+
+**Admin**
+```
+GET    /api/v1/admin/users              List all users (paginated)
+PATCH  /api/v1/admin/users/{id}/toggle  Toggle user active/inactive
+GET    /api/v1/admin/stats              Dashboard stats (users, orders, revenue)
+```
+
+**Example flow:**
 ```bash
-# Linux / macOS / WSL (Makefile shortcuts)
-make up                # build & start (detached)
-make run               # start + stream logs
-make down              # stop (keep data)
-make clean             # stop + delete DB volume
-make restart           # stop → start
-make logs              # tail all logs
-make logs-app          # tail app logs only
-make db-shell          # open psql in container
-make db-reset          # wipe DB and restart
+# Register
+curl -X POST http://localhost:8080/register \
+  -H "Content-Type: application/x-www-form-urlencoded" \
+  -d "username=alice&email=alice@example.com&password=pass1234&role=BUYER" \
+  -c cookies.txt
+
+# Place an order (session cookie from registration)
+curl -X POST http://localhost:8080/api/v1/orders \
+  -H "Content-Type: application/json" \
+  -b cookies.txt \
+  -d '{"items":[{"productId":1,"quantity":2}]}'
+
+# Admin: get dashboard stats
+curl http://localhost:8080/api/v1/admin/stats \
+  -b admin-cookies.txt
 ```
 
-Environment variables are read from `.env` (not committed to git).
-
----
-
-## CI/CD Pipeline
-
-**File:** `.github/workflows/ci.yml`
+## Project Structure
 
 ```
-Push / PR
-    │
-    ▼
-┌──────────────────┐
-│ Build & Test      │
-│ • Unit tests      │
-│ • Integration     │
-│ • Template check  │
-│ • RBAC validation │
-└────────┬─────────┘
-         │
-         ▼
-┌──────────────────┐
-│ Docker Build      │
-│ • Build image     │
-│ • Compose up      │
-│ • Health check    │
-└────────┬─────────┘
-         │ (main branch only)
-         ▼
-┌──────────────────┐
-│ Deploy to Render  │
-│ • Deploy hook     │
-└──────────────────┘
+src/main/java/com/mini_markerplace/shopease/
+├── config/         SecurityConfig, CacheConfig, RateLimitFilter
+├── controller/     MVC controllers (Thymeleaf views)
+│   └── api/        REST controllers (/api/v1/*)
+├── dto/            Request/Response objects (validated inputs)
+├── entity/         JPA entities (User, Product, Order, OrderItem, AuditLog)
+├── event/          OrderPlacedEvent, AuditLogListener, StockUpdateListener
+├── exception/      Custom exceptions + GlobalExceptionHandler (@ControllerAdvice)
+├── repository/     JPA repositories (custom JPQL, locking hints)
+└── service/        Business logic
+    └── pricing/    PricingStrategy, StandardPricingStrategy, MemberPricingStrategy
 ```
 
-**Triggers:** Push to `main`, `develop`, `feature/**`; PRs to `main`, `develop`
+## Design Patterns
 
-**Branch protection:** `main` requires PR with 1 approval + passing CI status checks before merge.
+- **Strategy** — `PricingStrategy` interface with `StandardPricingStrategy` (no discount) and `MemberPricingStrategy` (5% off). `PricingContext` resolves the correct one at order time. Adding a new pricing algorithm requires no changes to `OrderService`.
+- **Observer** — `ApplicationEventPublisher` publishes `OrderPlacedEvent` after a successful order save. `AuditLogListener` and `StockUpdateListener` react independently. `OrderService` has no dependency on either listener.
+- **Repository** — All data access isolated behind `JpaRepository` interfaces. `ProductRepository.findByIdWithLock()` uses `PESSIMISTIC_WRITE` to prevent TOCTOU race on stock.
+- **Proxy (AOP)** — `@Transactional` and `@Cacheable` are Spring CGLIB proxies. `@Transactional(readOnly = true)` applied on all read methods; `@Cacheable("categories")` and `@Cacheable("featuredProducts")` on `ProductService`.
+- **Chain of Responsibility** — Spring Security filter chain + `RateLimitFilter` (20 req/min per IP via Bucket4j on login, register, and order endpoints).
 
----
+## Configuration Reference
+
+Key environment variables (all have defaults for local dev):
+
+```yaml
+# application.yml defaults
+DB_URL:               jdbc:postgresql://localhost:5432/shopease
+DB_USER:              postgres
+DB_PASS:              postgres
+PORT:                 8080
+HIKARI_MAX_POOL_SIZE: 10
+```
+
+For production, set `SPRING_PROFILES_ACTIVE=prod` and provide real values via environment variables. Never commit credentials.
 
 ## Testing
 
-| Category | Count | Framework |
-|----------|-------|-----------|
-| Unit tests (Service layer) | 37+ | JUnit 5, Mockito |
-| Controller tests (Web layer) | 80+ | MockMvc, @WebMvcTest |
-| Integration tests (Full stack) | 11+ | @SpringBootTest, H2 |
-| **Total** | **130+** | |
-
-Run all tests:
-
 ```bash
+# Run all tests (uses H2 in-memory database)
 ./mvnw test
+
+# Run a specific test class
+./mvnw test -Dtest=OrderServiceTest
+
+# Run integration tests only
+./mvnw test -Dtest="*IntegrationTest"
 ```
 
-Run with coverage:
+Test coverage spans three levels: Mockito unit tests for services (`OrderServiceTest`, `ProductServiceTest`, `PricingStrategyTest`), `@WebMvcTest` slice tests for controllers, and `@SpringBootTest` + H2 integration tests for full end-to-end flows.
 
-```bash
-./mvnw verify
-```
+## Known Limitations
 
----
+- **No email notifications** — order confirmation and status updates are not emailed to buyers.
+- **In-process rate limiter** — `RateLimitFilter` stores token buckets in a `ConcurrentHashMap`. State is lost on restart and not shared across nodes; a Redis-backed Bucket4j configuration would be needed for multi-instance deployments.
+- **Session auth only** — the REST API uses the same session-based auth as the web views. A stateless JWT setup would be more appropriate for an API consumed by external clients or mobile apps.
 
-## Team
+## License
 
-| Member | GitHub | Contributions |
-|--------|--------|---------------|
-| Shakhoyat | @Shakhoyat | Backend, Services, DTOs, Testing, Docker, CI/CD |
-| Jony | @Jony | Controllers, Views, UI/UX, Admin, Templates |
+MIT
