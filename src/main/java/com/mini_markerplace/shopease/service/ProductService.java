@@ -8,6 +8,7 @@ import com.mini_markerplace.shopease.entity.Product;
 import com.mini_markerplace.shopease.entity.User;
 import com.mini_markerplace.shopease.exception.ResourceNotFoundException;
 import com.mini_markerplace.shopease.repository.OrderItemRepository;
+import com.mini_markerplace.shopease.repository.OrderRepository;
 import com.mini_markerplace.shopease.repository.ProductRepository;
 import com.mini_markerplace.shopease.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -30,6 +31,7 @@ public class ProductService {
     private final ProductRepository productRepo;
     private final UserRepository userRepo;
     private final OrderItemRepository orderItemRepo;
+    private final OrderRepository orderRepo;
 
     public ProductResponse createProduct(ProductCreateRequest req, String sellerUsername) {
         User seller = userRepo.findByUsername(sellerUsername)
@@ -156,7 +158,6 @@ public class ProductService {
         order.setStatus(status);
         orderRepo.save(order);
     }
-
 
     ProductResponse toResponse(Product p) {
         return new ProductResponse(
