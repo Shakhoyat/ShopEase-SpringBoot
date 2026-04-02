@@ -10,13 +10,19 @@
 
 **CSE 3220 Software Engineering Lab  Group Project**
 
-<!-- SCREENSHOT: Home page — hero section showing featured products grid, category pills, and stat counters (product count, seller count, order count). Capture at 1440×900. -->
-> ![Home Page](docs/screenshots/01-home-page.png)
-<!-- Replace above line with actual screenshot after deployment -->
+> ![Home Page](docs/screenshots/1.png)
 
 ShopEase is a Spring Boot monolith serving three roles (BUYER, SELLER, ADMIN) through both server-rendered Thymeleaf views and a versioned REST API (`/api/v1/**`). It demonstrates a complete production-grade development workflow: layered architecture, role-based security, 125 automated tests, Docker containerisation, GitHub Actions CI/CD, and Render deployment.
 
 **Live URL:** _https://shopease-springboot.onrender.com_ _(update after first Render deploy)_
+
+## UI Screenshots
+
+### Public Site
+
+| Homepage | Product List | Product Detail |
+|----------|--------------|----------------|
+| ![Homepage](docs/screenshots/1.png) | ![Product List](docs/screenshots/2.png) | ![Product Detail](docs/screenshots/3.png) |
 
 ---
 
@@ -24,8 +30,8 @@ ShopEase is a Spring Boot monolith serving three roles (BUYER, SELLER, ADMIN) th
 
 | Name | Student ID | Role |
 |------|------------|------|
-| Shakhoyat Roll:2107104 |  | Backend / Security / CI |
-| Jony Roll:2107119 |  | Frontend / Testing / Docs |
+| Shakhoyat Roll : 2107104 |  | Backend / Security / CI |
+| Jony Roll : 2107119 |  | Frontend / Testing / Docs |
 
 ---
 
@@ -210,11 +216,9 @@ docker compose up --build
 
 **Screenshots — Authentication Flow**
 
-<!-- SCREENSHOT: Login page — Tailwind-styled login form with username/password fields and error state. Capture at 1280×800. -->
 | Login | Register |
 |-------|----------|
-| ![Login](docs/screenshots/02-login.png) | ![Register](docs/screenshots/03-register.png) |
-<!-- Replace placeholders above with actual screenshots -->
+| ![Login](docs/screenshots/4.png) | ![Register](docs/screenshots/5.png) |
 
 **Default seed accounts** (set passwords via environment variables before first run):
 
@@ -230,13 +234,15 @@ docker compose up --build
 
 **Screenshots — Core Buyer Flow**
 
-<!-- SCREENSHOT: Product listing page with search bar, category filter pills, paginated grid of product cards (name, price, stock badge, Add to Cart). Capture at 1440×900. -->
-<!-- SCREENSHOT: Product detail page showing product image, description, seller info, stock counter, and order placement form. Capture at 1440×900. -->
-<!-- SCREENSHOT: Order confirmation page showing order summary, items table, total price, and status badge (PENDING). Capture at 1280×800. -->
-| Products | Product Detail | Order Confirmation |
-|----------|---------------|-------------------|
-| ![Products](docs/screenshots/04-product-list.png) | ![Detail](docs/screenshots/05-product-detail.png) | ![Order](docs/screenshots/06-order-confirmation.png) |
-<!-- Replace placeholders above with actual screenshots -->
+| Profile | Browse Products | Product Detail |
+|---------|-----------------|----------------|
+| ![Profile](docs/screenshots/6.png) | ![Browse Products](docs/screenshots/7.png) | ![Buyer Product Detail](docs/screenshots/8.png) |
+
+| Place Order | My Orders | Order Details |
+|-------------|-----------|---------------|
+| ![Place Order](docs/screenshots/9.png) | ![My Orders](docs/screenshots/11.png) | ![Order Details](docs/screenshots/12.png) |
+
+_Screenshot #10 (Order Confirmation) was skipped during capture, so it is intentionally not linked here._
 
 All REST endpoints are under `/api/v1/`. Authentication uses Spring Security sessions  login first at `/login`, then pass the session cookie.
 
@@ -309,12 +315,23 @@ curl http://localhost:8080/api/v1/admin/stats -b admin-cookies.txt
 
 **Screenshots — Seller & Admin Dashboards**
 
-<!-- SCREENSHOT: Seller dashboard — KPI cards (total products, revenue, orders received), product management table with edit/delete actions. Capture at 1440×900. -->
-<!-- SCREENSHOT: Admin dashboard — user management table with enable/disable toggle, order status overview, and platform statistics. Capture at 1440×900. -->
-| Seller Dashboard | Admin Dashboard |
-|------------------|----------------|
-| ![Seller](docs/screenshots/07-seller-dashboard.png) | ![Admin](docs/screenshots/08-admin-dashboard.png) |
-<!-- Replace placeholders above with actual screenshots -->
+| Seller Dashboard | Create Product Form | Edit Product |
+|------------------|---------------------|--------------|
+| ![Seller Dashboard](docs/screenshots/13.png) | ![Create Product Form](docs/screenshots/14.png) | ![Edit Product](docs/screenshots/16.png) |
+
+| Seller Orders | Seller Order Status Update | Admin Dashboard |
+|---------------|----------------------------|-----------------|
+| ![Seller Orders](docs/screenshots/17.png) | ![Seller Order Status Update](docs/screenshots/18.png) | ![Admin Dashboard](docs/screenshots/19.png) |
+
+| User Management | Toggle User Status | Admin Order Management |
+|-----------------|--------------------|------------------------|
+| ![User Management](docs/screenshots/20.png) | ![Toggle User Status](docs/screenshots/21.png) | ![Admin Order Management](docs/screenshots/22.png) |
+
+| Admin Order Status Update |
+|---------------------------|
+| ![Admin Order Status Update](docs/screenshots/23.png) |
+
+_Screenshot #15 (Product Created Success) was skipped during capture, so it is intentionally not linked here._
 
 - **BCrypt** password hashing (strength 12)
 - **URL-based RBAC**: `/admin/**`  ADMIN only; `/seller/**`  ADMIN or SELLER; `/orders/**`  authenticated
@@ -327,10 +344,6 @@ curl http://localhost:8080/api/v1/admin/stats -b admin-cookies.txt
 ---
 
 ## Testing
-
-<!-- SCREENSHOT: GitHub Actions CI run — showing all three jobs (build-and-test, docker-build, deploy) with green checkmarks and test summary step output. Capture full workflow run page. -->
-> ![CI Pipeline](docs/screenshots/09-ci-pipeline.png)
-<!-- Replace above line with actual screenshot from GitHub Actions -->
 
 ```bash
 # All tests (uses H2 in-memory  no PostgreSQL needed)
@@ -432,19 +445,48 @@ All environment variables have safe local defaults. Never commit real credential
 
 ## Screenshots Index
 
-> All screenshots live in `docs/screenshots/`. Replace placeholder images with actual captures from the deployed app.
+> All screenshots live in `docs/screenshots/` and follow the original capture workflow numbering. Screenshot 10 and 15 were skipped, so the folder contains the remaining numbered files.
 
-| # | File | What to Capture |
-|---|------|-----------------|
-| 01 | `01-home-page.png` | Landing page — hero, featured products, stat counters |
-| 02 | `02-login.png` | Login form |
-| 03 | `03-register.png` | Registration form |
-| 04 | `04-product-list.png` | Product grid with search + category filter active |
-| 05 | `05-product-detail.png` | Single product — detail view with order form |
-| 06 | `06-order-confirmation.png` | Post-order confirmation with status badge |
-| 07 | `07-seller-dashboard.png` | Seller KPI cards + product table |
-| 08 | `08-admin-dashboard.png` | Admin user management + stats |
-| 09 | `09-ci-pipeline.png` | GitHub Actions — all jobs green |
+| # | File | Screen |
+|---|------|--------|
+| 1 | `1.png` | Homepage |
+| 2 | `2.png` | Product List |
+| 3 | `3.png` | Product Detail |
+| 4 | `4.png` | Login Page |
+| 5 | `5.png` | Register Page |
+| 6 | `6.png` | Buyer Dashboard / Profile |
+| 7 | `7.png` | Browse Products |
+| 8 | `8.png` | Buyer Product Detail with Buy Button |
+| 9 | `9.png` | Place Order |
+| 10 | Skipped | Order Confirmation |
+| 11 | `11.png` | My Orders |
+| 12 | `12.png` | Order Details |
+| 13 | `13.png` | Seller Dashboard |
+| 14 | `14.png` | Create Product Form |
+| 15 | Skipped | Product Created Success |
+| 16 | `16.png` | Edit Product |
+| 17 | `17.png` | Seller Orders |
+| 18 | `18.png` | Update Seller Order Status |
+| 19 | `19.png` | Admin Dashboard |
+| 20 | `20.png` | User Management |
+| 21 | `21.png` | Toggle User Status |
+| 22 | `22.png` | Order Management |
+| 23 | `23.png` | Update Admin Order Status |
+| 24 | `24.png` | Search Products |
+| 25 | `25.png` | Category Filter |
+| 26 | `26.png` | Price Sort (Ascending) |
+| 27 | `27.png` | Price Sort (Descending) |
+| 28 | `28.png` | Combined Search, Filter, and Sort |
+
+### Advanced Feature Screenshots
+
+| Search | Category Filter | Price Sort Asc |
+|--------|-----------------|----------------|
+| ![Search Products](docs/screenshots/24.png) | ![Category Filter](docs/screenshots/25.png) | ![Price Sort Asc](docs/screenshots/26.png) |
+
+| Price Sort Desc | Combined Search and Filter |
+|-----------------|----------------------------|
+| ![Price Sort Desc](docs/screenshots/27.png) | ![Combined Search and Filter](docs/screenshots/28.png) |
 
 ---
 
