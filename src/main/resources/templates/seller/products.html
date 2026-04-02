@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('ShopEase - Seller Dashboard')}">
+    <title>ShopEase - Seller Dashboard</title>
+</head>
+<body class="min-h-screen flex flex-col bg-background text-foreground">
+
+    <nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+    <main class="flex-1">
+        <div class="max-w-7xl mx-auto px-4 py-8">
+
+            <!-- Page Header -->
+            <div class="flex items-center justify-between mb-8">
+                <div class="flex items-center gap-3">
+                    <i data-lucide="store" class="w-8 h-8 text-primary"></i>
+                    <h1 class="text-3xl font-bold">Seller Dashboard</h1>
+                </div>
+                <a href="/seller/orders"
+                   class="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium shadow-sm hover:bg-accent hover:text-accent-foreground transition-colors gap-2">
+                    <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+                    View Orders
+                </a>
+            </div>
+
+            <div th:replace="~{fragments/layout :: toasts}"></div>
+
+            <!-- KPI Stats Row -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="rounded-xl border bg-card p-6 shadow-sm">
+                    <div class="flex items-center justify-between">
+                        <p class="text-sm font-medium text-muted-foreground">Total Products</p>
+                        <i data-lucide="package" class="w-4 h-4 text-muted-foreground"></i>
+                    </div>
+                    <p class="text-3xl font-bold mt-2" th:text="${stats.totalProducts}">0</p>
+                    <p class="text-xs text-muted-foreground mt-1">Listed products</p>
+                </div>
+                <div class="rounded-xl border bg-card p-6 shadow-sm">
+                    <div class="flex items-center justify-between">
+                        <p class="text-sm font-medium text-muted-foreground">Units Sold</p>
+                        <i data-lucide="trending-up" class="w-4 h-4 text-muted-foreground"></i>
+                    </div>
+                    <p class="text-3xl font-bold mt-2" th:text="${stats.totalUnitsSold}">0</p>
+                    <p class="text-xs text-muted-foreground mt-1">Total units</p>
+                </div>
+                <div class="rounded-xl border bg-card p-6 shadow-sm">
+                    <div class="flex items-center justify-between">
+                        <p class="text-sm font-medium text-muted-foreground">Revenue</p>
+                        <i data-lucide="dollar-sign" class="w-4 h-4 text-muted-foreground"></i>
+                    </div>
+                    <p class="text-3xl font-bold mt-2" th:text="'$' + ${#numbers.formatDecimal(stats.totalRevenue, 1, 2)}">$0.00</p>
+                    <p class="text-xs text-muted-foreground mt-1">All time</p>
+                </div>
+                <div class="rounded-xl border bg-card p-6 shadow-sm">
+                    <div class="flex items-center justify-between">
+                        <p class="text-sm font-medium text-muted-foreground">Orders Received</p>
+                        <i data-lucide="shopping-bag" class="w-4 h-4 text-muted-foreground"></i>
+                    </div>
+                    <p class="text-3xl font-bold mt-2" th:text="${stats.ordersReceived}">0</p>
+                    <p class="text-xs text-muted-foreground mt-1">Customer orders</p>
+                </div>
+            </div>
+
+            <!-- Low Stock Alert -->
+            <div th:if="${stats.lowStockCount > 0}" class="rounded-lg border-l-4 border-orange-500 bg-orange-50 p-4 flex items-center gap-3 mb-8">
+                <i data-lucide="alert-triangle" class="w-5 h-5 text-orange-600 shrink-0"></i>
+                <p class="text-sm text-orange-800"><span th:text="${stats.lowStockCount}">0</span> products are running low on stock (below 10 units)</p>
+            </div>
+
+            <!-- Add Product Section (Collapsible) -->
+            <div class="rounded-xl border bg-card shadow mb-6">
+                <button onclick="document.getElementById('addProductForm').classList.toggle('hidden')"
+                        class="w-full flex items-center justify-between px-6 py-4 text-left hover:bg-muted/50 transition-colors rounded-xl">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="plus" class="w-5 h-5 text-primary"></i>
+                        <span class="text-lg font-semibold">Add New Product</span>
+                    </div>
+                    <i data-lucide="chevron-down" class="w-5 h-5 text-muted-foreground"></i>
+                </button>
+                <div id="addProductForm" class="hidden border-t">
+                    <div class="p-6">
+                        <form th:action="@{/seller/products}" th:object="${productCreateRequest}" method="post">
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                                <div>
+                                    <label for="name" class="text-sm font-medium">Product Name</label>
+                                    <input type="text" id="name" th:field="*{name}" placeholder="Enter product name"
+                                           class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring mt-1"/>
+                                    <p class="text-sm text-red-500 mt-1" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></p>
+                                </div>
+                                <div>
+                                    <label for="category" class="text-sm font-medium">Category</label>
+                                    <input type="text" id="category" th:field="*{category}" placeholder="e.g. Electronics"
+                                           class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring mt-1"/>
+                                </div>
+                                <div>
+                                    <label for="price" class="text-sm font-medium">Price ($)</label>
+                                    <input type="number" step="0.01" id="price" th:field="*{price}" placeholder="0.00"
+                                           class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring mt-1"/>
+                                    <p class="text-sm text-red-500 mt-1" th:if="${#fields.hasErrors('price')}" th:errors="*{price}"></p>
+                                </div>
+                                <div>
+                                    <label for="stock" class="text-sm font-medium">Stock</label>
+                                    <input type="number" id="stock" th:field="*{stock}" placeholder="0"
+                                           class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring mt-1"/>
+                                    <p class="text-sm text-red-500 mt-1" th:if="${#fields.hasErrors('stock')}" th:errors="*{stock}"></p>
+                                </div>
+                            </div>
+                            <div class="mt-4">
+                                <label for="description" class="text-sm font-medium">Description</label>
+                                <input type="text" id="description" th:field="*{description}" placeholder="Brief description"
+                                       class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring mt-1"/>
+                            </div>
+                            <button type="submit"
+                                    class="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow hover:bg-primary/90 transition-colors mt-4 gap-2">
+                                <i data-lucide="plus" class="w-4 h-4"></i>
+                                Add Product
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Products Data Table -->
+            <div class="rounded-xl border bg-card shadow">
+                <div class="border-b px-6 py-4 flex items-center justify-between">
+                    <h2 class="text-lg font-semibold">Your Products</h2>
+                    <span class="text-sm text-muted-foreground" th:text="${#lists.size(products)} + ' products'">0 products</span>
+                </div>
+                <div class="p-6">
+                    <div th:if="${#lists.isEmpty(products)}" class="text-center py-8 text-muted-foreground">
+                        <i data-lucide="package" class="w-12 h-12 mx-auto text-muted-foreground"></i>
+                        <p class="mt-3">You haven't listed any products yet.</p>
+                    </div>
+                    <div class="overflow-auto" th:unless="${#lists.isEmpty(products)}">
+                        <table class="w-full caption-bottom text-sm">
+                            <thead class="border-b bg-muted/50">
+                                <tr>
+                                    <th class="p-4 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Product</th>
+                                    <th class="p-4 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Category</th>
+                                    <th class="p-4 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Price</th>
+                                    <th class="p-4 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Stock</th>
+                                    <th class="p-4 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Status</th>
+                                    <th class="p-4 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="product : ${products}" class="border-b transition-colors hover:bg-muted/50">
+                                    <td class="p-4">
+                                        <a th:href="@{/products/{id}(id=${product.id})}" class="font-medium text-primary hover:underline" th:text="${product.name}">Name</a>
+                                    </td>
+                                    <td class="p-4">
+                                        <span th:if="${product.category != null}" class="inline-flex rounded-full bg-secondary px-2 py-0.5 text-xs font-medium" th:text="${product.category}">Category</span>
+                                    </td>
+                                    <td class="p-4 font-medium" th:text="'$' + ${#numbers.formatDecimal(product.price, 1, 2)}">$0.00</td>
+                                    <td class="p-4">
+                                        <span th:classappend="${product.stock < 10} ? 'bg-red-100 text-red-800' : (${product.stock < 30} ? 'bg-yellow-100 text-yellow-800' : 'bg-green-100 text-green-800')"
+                                              class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold"
+                                              th:text="${product.stock}">0</span>
+                                    </td>
+                                    <td class="p-4">
+                                        <span th:if="${product.available}" class="inline-flex items-center rounded-full bg-green-100 text-green-800 px-2.5 py-0.5 text-xs font-semibold">Available</span>
+                                        <span th:unless="${product.available}" class="inline-flex items-center rounded-full bg-red-100 text-red-800 px-2.5 py-0.5 text-xs font-semibold">Unavailable</span>
+                                    </td>
+                                    <td class="p-4">
+                                        <div class="flex items-center gap-2">
+                                            <a th:href="@{/products/{id}(id=${product.id})}"
+                                               class="inline-flex items-center justify-center rounded-md border border-input bg-background px-3 py-1.5 text-xs font-medium shadow-sm hover:bg-accent transition-colors">
+                                                View
+                                            </a>
+                                            <a th:href="@{/seller/products/{id}/edit(id=${product.id})}"
+                                               class="inline-flex items-center justify-center rounded-md border border-input bg-background px-3 py-1.5 text-xs font-medium shadow-sm hover:bg-accent transition-colors">
+                                                Edit
+                                            </a>
+                                            <form th:action="@{/seller/products/{id}/delete(id=${product.id})}" method="post" class="inline"
+                                                  onsubmit="return confirm('Are you sure you want to delete this product?');">
+                                                <button type="submit"
+                                                        class="inline-flex items-center justify-center rounded-md bg-destructive px-3 py-1.5 text-xs font-medium text-destructive-foreground shadow hover:bg-destructive/90 transition-colors">
+                                                    Delete
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+
+</body>
+</html>

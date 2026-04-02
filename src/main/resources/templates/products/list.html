@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('ShopEase - Products')}">
+    <title>ShopEase - Products</title>
+</head>
+<body class="min-h-screen flex flex-col bg-background text-foreground">
+
+    <nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+    <main class="flex-1">
+        <div class="max-w-7xl mx-auto px-4 py-8">
+
+            <!-- Page Header -->
+            <div class="flex items-center justify-between mb-6">
+                <h1 class="text-3xl font-bold">Product Catalogue</h1>
+                <span class="rounded-full bg-primary/10 text-primary px-3 py-1 text-sm font-medium"
+                      th:text="${products.totalElements} + ' products'">0 products</span>
+            </div>
+
+            <!-- Search & Filter Bar -->
+            <div class="rounded-xl border bg-card p-4 mb-6">
+                <form th:action="@{/products}" method="get" class="flex flex-col md:flex-row gap-4">
+                    <div class="relative flex-1">
+                        <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground"></i>
+                        <input type="text" name="search" th:value="${search}" placeholder="Search products..."
+                               class="flex h-10 w-full rounded-md border border-input bg-background pl-10 pr-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"/>
+                    </div>
+                    <input type="hidden" name="category" th:value="${category}"/>
+                    <select id="sortSelect"
+                            class="h-10 rounded-md border border-input bg-background px-3 text-sm">
+                        <option value="createdAt|desc" th:selected="${sort == 'createdAt'}">Newest</option>
+                        <option value="price|asc" th:selected="${sort == 'price' and dir == 'asc'}">Price: Low → High</option>
+                        <option value="price|desc" th:selected="${sort == 'price' and dir == 'desc'}">Price: High → Low</option>
+                        <option value="name|asc" th:selected="${sort == 'name' and dir == 'asc'}">Name: A → Z</option>
+                    </select>
+                    <input type="hidden" id="sortField" name="sort" th:value="${sort ?: 'createdAt'}"/>
+                    <input type="hidden" id="sortDir" name="dir" th:value="${dir ?: 'desc'}"/>
+                    <button type="submit"
+                            class="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow hover:bg-primary/90 transition-colors gap-2">
+                        <i data-lucide="filter" class="w-4 h-4"></i>
+                        Filter
+                    </button>
+                </form>
+            </div>
+
+            <!-- Category Filter Pills -->
+            <div class="flex flex-wrap gap-2 mb-6">
+                <a th:href="@{/products(search=${search}, sort=${sort}, dir=${dir})}"
+                   th:classappend="${category == null} ? 'bg-primary text-primary-foreground' : 'bg-secondary text-secondary-foreground hover:bg-secondary/80'"
+                   class="rounded-full px-4 py-2 text-sm font-medium transition-colors">
+                    All
+                </a>
+                <a th:each="cat : ${categories}"
+                   th:href="@{/products(search=${search}, category=${cat}, sort=${sort}, dir=${dir})}"
+                   th:text="${cat}"
+                   th:classappend="${category == cat} ? 'bg-primary text-primary-foreground' : 'bg-secondary text-secondary-foreground hover:bg-secondary/80'"
+                   class="rounded-full px-4 py-2 text-sm font-medium transition-colors">
+                    Category
+                </a>
+            </div>
+
+            <!-- Empty State -->
+            <div th:if="${products.isEmpty()}" class="text-center py-16">
+                <i data-lucide="search" class="w-16 h-16 text-muted-foreground mx-auto"></i>
+                <h3 class="text-xl font-semibold mt-4">No products found</h3>
+                <p class="text-muted-foreground mt-2">Try adjusting your search or filter criteria.</p>
+                <a th:href="@{/products}" class="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow hover:bg-primary/90 transition-colors mt-4">
+                    Clear Filters
+                </a>
+            </div>
+
+            <!-- Product Grid -->
+            <div th:unless="${products.isEmpty()}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                <div th:each="product : ${products.content}"
+                     class="group rounded-xl border bg-card overflow-hidden hover:shadow-lg transition-shadow">
+                    <!-- Category Image -->
+                    <div th:with="cat=${product.category != null ? product.category : ''}" class="h-48 flex items-center justify-center"
+                         th:classappend="${cat == 'Electronics'} ? 'bg-gradient-to-br from-blue-100 to-indigo-200' : (${cat == 'Smartphones'} ? 'bg-gradient-to-br from-violet-100 to-purple-200' : (${cat.startsWith('Books')} ? 'bg-gradient-to-br from-amber-100 to-orange-200' : (${cat == 'Fitness'} ? 'bg-gradient-to-br from-green-100 to-emerald-200' : (${cat.startsWith('Home')} ? 'bg-gradient-to-br from-rose-100 to-pink-200' : (${cat == 'Fashion'} ? 'bg-gradient-to-br from-fuchsia-100 to-pink-200' : 'bg-gradient-to-br from-slate-100 to-slate-200')))))">
+                        <i th:data-lucide="${cat == 'Electronics'} ? 'monitor' : (${cat == 'Smartphones'} ? 'smartphone' : (${cat.startsWith('Books')} ? 'book-open' : (${cat == 'Fitness'} ? 'dumbbell' : (${cat.startsWith('Home')} ? 'lamp' : (${cat == 'Fashion'} ? 'shirt' : 'package')))))"
+                           th:classappend="${cat == 'Electronics'} ? 'text-blue-400' : (${cat == 'Smartphones'} ? 'text-violet-400' : (${cat.startsWith('Books')} ? 'text-amber-400' : (${cat == 'Fitness'} ? 'text-green-400' : (${cat.startsWith('Home')} ? 'text-rose-400' : (${cat == 'Fashion'} ? 'text-fuchsia-400' : 'text-muted-foreground')))))"
+                           class="w-16 h-16"></i>
+                    </div>
+                    <!-- Body -->
+                    <div class="p-4 space-y-2">
+                        <h3 class="font-semibold line-clamp-1" th:text="${product.name}">Product Name</h3>
+                        <p class="text-sm text-muted-foreground line-clamp-2" th:text="${product.description}">Description</p>
+                        <span th:if="${product.category != null}"
+                              class="inline-flex rounded-full bg-secondary px-2 py-0.5 text-xs font-medium"
+                              th:text="${product.category}">Category</span>
+                        <p class="text-xl font-bold text-primary" th:text="'$' + ${#numbers.formatDecimal(product.price, 1, 2)}">$0.00</p>
+                        <div class="flex items-center gap-2 text-sm">
+                            <span th:if="${product.stock > 10}" class="flex items-center gap-1 text-green-600">
+                                <span class="w-2 h-2 rounded-full bg-green-500"></span>
+                                In Stock (<span th:text="${product.stock}">0</span>)
+                            </span>
+                            <span th:if="${product.stock > 0 and product.stock <= 10}" class="flex items-center gap-1 text-yellow-600">
+                                <span class="w-2 h-2 rounded-full bg-yellow-500"></span>
+                                Low Stock (<span th:text="${product.stock}">0</span>)
+                            </span>
+                            <span th:if="${product.stock == 0}" class="flex items-center gap-1 text-red-600">
+                                <span class="w-2 h-2 rounded-full bg-red-500"></span>
+                                Out of Stock
+                            </span>
+                        </div>
+                    </div>
+                    <!-- Footer -->
+                    <div class="p-4 pt-0">
+                        <a th:href="@{/products/{id}(id=${product.id})}"
+                           class="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium shadow-sm hover:bg-accent hover:text-accent-foreground transition-colors w-full">
+                            View Details
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pagination -->
+            <nav th:if="${products.totalPages > 1}" class="flex justify-center gap-2 mt-8">
+                <a th:unless="${products.first}"
+                   th:href="@{/products(page=${products.number - 1}, search=${search}, category=${category}, sort=${sort}, dir=${dir})}"
+                   class="inline-flex items-center justify-center rounded-md border border-input bg-background px-3 py-2 text-sm font-medium hover:bg-accent transition-colors">
+                    Previous
+                </a>
+                <span th:each="i : ${#numbers.sequence(0, products.totalPages - 1)}"
+                      th:with="isCurrent=${i == products.number}">
+                    <a th:href="@{/products(page=${i}, search=${search}, category=${category}, sort=${sort}, dir=${dir})}"
+                       th:text="${i + 1}"
+                       th:classappend="${isCurrent} ? 'bg-primary text-primary-foreground' : 'border border-input bg-background hover:bg-accent'"
+                       class="inline-flex items-center justify-center rounded-md px-3 py-2 text-sm font-medium transition-colors min-w-[40px]">
+                        1
+                    </a>
+                </span>
+                <a th:unless="${products.last}"
+                   th:href="@{/products(page=${products.number + 1}, search=${search}, category=${category}, sort=${sort}, dir=${dir})}"
+                   class="inline-flex items-center justify-center rounded-md border border-input bg-background px-3 py-2 text-sm font-medium hover:bg-accent transition-colors">
+                    Next
+                </a>
+            </nav>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+    <div th:replace="~{fragments/layout :: toasts}"></div>
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+
+    <script>
+        (function() {
+            var sel = document.getElementById('sortSelect');
+            var fld = document.getElementById('sortField');
+            var dir = document.getElementById('sortDir');
+            function sync() {
+                var parts = sel.value.split('|');
+                fld.value = parts[0];
+                dir.value = parts[1];
+            }
+            sel.addEventListener('change', sync);
+            sync();
+        })();
+    </script>
+
+</body>
+</html>

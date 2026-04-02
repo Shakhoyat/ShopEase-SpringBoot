@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('ShopEase - Order #' + ${order.id})}">
+    <title>ShopEase - Order Detail</title>
+</head>
+<body class="min-h-screen flex flex-col bg-background text-foreground">
+
+    <nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+    <main class="flex-1">
+        <div class="max-w-4xl mx-auto px-4 py-8">
+
+            <!-- Breadcrumb -->
+            <div class="flex items-center gap-2 text-sm text-muted-foreground mb-6">
+                <a href="/my-orders" class="hover:text-foreground transition-colors">My Orders</a>
+                <span>/</span>
+                <span class="font-medium text-foreground" th:text="'Order #' + ${order.id}">Order #1</span>
+            </div>
+
+            <div class="rounded-xl border bg-card shadow">
+                <!-- Header -->
+                <div class="flex items-center justify-between border-b px-6 py-4">
+                    <h1 class="text-xl font-bold" th:text="'Order #' + ${order.id}">Order #1</h1>
+                    <span th:classappend="${order.status.name() == 'PENDING'} ? 'bg-yellow-100 text-yellow-800' : (${order.status.name() == 'CONFIRMED'} ? 'bg-blue-100 text-blue-800' : 'bg-green-100 text-green-800')"
+                          class="inline-flex items-center rounded-full px-3 py-1 text-sm font-semibold"
+                          th:text="${order.status}">PENDING</span>
+                </div>
+
+                <div class="p-6">
+
+                    <!-- Status Timeline -->
+                    <div class="flex items-center justify-between mb-8 px-4">
+                        <!-- Pending -->
+                        <div class="flex flex-col items-center gap-2">
+                            <div th:classappend="${order.status.name() == 'PENDING' or order.status.name() == 'CONFIRMED' or order.status.name() == 'SHIPPED'} ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'"
+                                 class="w-10 h-10 rounded-full flex items-center justify-center">
+                                <i data-lucide="clock" class="w-5 h-5"></i>
+                            </div>
+                            <span class="text-xs font-medium">Pending</span>
+                        </div>
+                        <!-- Line 1 -->
+                        <div th:classappend="${order.status.name() == 'CONFIRMED' or order.status.name() == 'SHIPPED'} ? 'bg-primary' : 'bg-muted'"
+                             class="flex-1 h-0.5 mx-2"></div>
+                        <!-- Confirmed -->
+                        <div class="flex flex-col items-center gap-2">
+                            <div th:classappend="${order.status.name() == 'CONFIRMED' or order.status.name() == 'SHIPPED'} ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'"
+                                 class="w-10 h-10 rounded-full flex items-center justify-center">
+                                <i data-lucide="check" class="w-5 h-5"></i>
+                            </div>
+                            <span class="text-xs font-medium">Confirmed</span>
+                        </div>
+                        <!-- Line 2 -->
+                        <div th:classappend="${order.status.name() == 'SHIPPED'} ? 'bg-primary' : 'bg-muted'"
+                             class="flex-1 h-0.5 mx-2"></div>
+                        <!-- Shipped -->
+                        <div class="flex flex-col items-center gap-2">
+                            <div th:classappend="${order.status.name() == 'SHIPPED'} ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'"
+                                 class="w-10 h-10 rounded-full flex items-center justify-center">
+                                <i data-lucide="truck" class="w-5 h-5"></i>
+                            </div>
+                            <span class="text-xs font-medium">Shipped</span>
+                        </div>
+                    </div>
+
+                    <!-- Order Summary -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                        <div>
+                            <p class="text-sm text-muted-foreground">Placed By</p>
+                            <p class="font-semibold mt-1" th:text="${order.buyer.username}">buyer</p>
+                        </div>
+                        <div>
+                            <p class="text-sm text-muted-foreground">Order Date</p>
+                            <p class="font-semibold mt-1"
+                               th:text="${#temporals.format(order.createdAt, 'MMMM dd, yyyy HH:mm')}">January 01, 2025 12:00</p>
+                        </div>
+                        <div>
+                            <p class="text-sm text-muted-foreground">Total Amount</p>
+                            <p class="text-2xl font-bold text-green-600 mt-1"
+                               th:text="'$' + ${#numbers.formatDecimal(order.totalAmount, 1, 2)}">$0.00</p>
+                        </div>
+                    </div>
+
+                    <hr class="border-border mb-6"/>
+
+                    <!-- Order Items -->
+                    <h3 class="text-sm font-semibold mb-3">Items</h3>
+                    <div class="overflow-auto">
+                        <table class="w-full caption-bottom text-sm">
+                            <thead class="border-b bg-muted/50">
+                                <tr>
+                                    <th class="p-3 text-left font-medium text-muted-foreground">#</th>
+                                    <th class="p-3 text-left font-medium text-muted-foreground">Product</th>
+                                    <th class="p-3 text-left font-medium text-muted-foreground">Unit Price</th>
+                                    <th class="p-3 text-left font-medium text-muted-foreground">Quantity</th>
+                                    <th class="p-3 text-right font-medium text-muted-foreground">Subtotal</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="item, iterStat : ${order.items}" class="border-b">
+                                    <td class="p-3" th:text="${iterStat.count}">1</td>
+                                    <td class="p-3">
+                                        <a th:href="@{/products/{id}(id=${item.product.id})}" class="text-primary hover:underline"
+                                           th:text="${item.product.name}">Product</a>
+                                    </td>
+                                    <td class="p-3" th:text="'$' + ${#numbers.formatDecimal(item.unitPrice, 1, 2)}">$0.00</td>
+                                    <td class="p-3" th:text="${item.quantity}">1</td>
+                                    <td class="p-3 text-right"
+                                        th:text="'$' + ${#numbers.formatDecimal(item.unitPrice * item.quantity, 1, 2)}">$0.00</td>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <tr class="bg-muted/50">
+                                    <td colspan="4" class="p-3 text-right font-bold">Total:</td>
+                                    <td class="p-3 text-right font-bold text-green-600"
+                                        th:text="'$' + ${#numbers.formatDecimal(order.totalAmount, 1, 2)}">$0.00</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="flex gap-4 mt-6">
+                        <a th:href="@{/my-orders}"
+                           class="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium shadow-sm hover:bg-accent hover:text-accent-foreground transition-colors gap-2">
+                            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                            Back to My Orders
+                        </a>
+                        <a th:href="@{/products}"
+                           class="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow hover:bg-primary/90 transition-colors gap-2">
+                            Continue Shopping
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+    <div th:replace="~{fragments/layout :: toasts}"></div>
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+
+</body>
+</html>

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('ShopEase - ' + ${product.name})}">
+    <title>ShopEase - Product Detail</title>
+</head>
+<body class="min-h-screen flex flex-col bg-background text-foreground">
+
+    <nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+    <main class="flex-1">
+        <div class="max-w-7xl mx-auto px-4">
+
+            <!-- Breadcrumb -->
+            <div class="flex items-center gap-2 text-sm text-muted-foreground py-4">
+                <a href="/products" class="hover:text-foreground transition-colors">Products</a>
+                <span>/</span>
+                <span th:if="${product.category != null}" th:text="${product.category}" class="hover:text-foreground">Category</span>
+                <span th:if="${product.category != null}">/</span>
+                <span class="font-medium text-foreground" th:text="${product.name}">Product</span>
+            </div>
+
+            <!-- Two-Column Layout -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 py-8">
+
+                <!-- Left Column — Image -->
+                <div>
+                    <div class="rounded-xl border bg-card overflow-hidden">
+                        <div th:with="cat=${product.category != null ? product.category : ''}" class="aspect-square flex items-center justify-center"
+                             th:classappend="${cat == 'Electronics'} ? 'bg-gradient-to-br from-blue-100 to-indigo-200' : (${cat == 'Smartphones'} ? 'bg-gradient-to-br from-violet-100 to-purple-200' : (${cat.startsWith('Books')} ? 'bg-gradient-to-br from-amber-100 to-orange-200' : (${cat == 'Fitness'} ? 'bg-gradient-to-br from-green-100 to-emerald-200' : (${cat.startsWith('Home')} ? 'bg-gradient-to-br from-rose-100 to-pink-200' : (${cat == 'Fashion'} ? 'bg-gradient-to-br from-fuchsia-100 to-pink-200' : 'bg-gradient-to-br from-slate-100 to-slate-200')))))">
+                            <i th:data-lucide="${cat == 'Electronics'} ? 'monitor' : (${cat == 'Smartphones'} ? 'smartphone' : (${cat.startsWith('Books')} ? 'book-open' : (${cat == 'Fitness'} ? 'dumbbell' : (${cat.startsWith('Home')} ? 'lamp' : (${cat == 'Fashion'} ? 'shirt' : 'package')))))"
+                               th:classappend="${cat == 'Electronics'} ? 'text-blue-400' : (${cat == 'Smartphones'} ? 'text-violet-400' : (${cat.startsWith('Books')} ? 'text-amber-400' : (${cat == 'Fitness'} ? 'text-green-400' : (${cat.startsWith('Home')} ? 'text-rose-400' : (${cat == 'Fashion'} ? 'text-fuchsia-400' : 'text-muted-foreground')))))"
+                               class="w-32 h-32"></i>
+                        </div>
+                    </div>
+                    <div class="mt-4" th:if="${product.category != null}">
+                        <span class="inline-flex rounded-full bg-secondary px-3 py-1 text-sm font-medium"
+                              th:text="${product.category}">Category</span>
+                    </div>
+                </div>
+
+                <!-- Right Column — Details -->
+                <div class="space-y-6">
+                    <h1 class="text-3xl font-bold" th:text="${product.name}">Product Name</h1>
+
+                    <div class="flex items-center gap-2 text-muted-foreground">
+                        <i data-lucide="store" class="w-4 h-4"></i>
+                        <span th:text="'Sold by ' + ${product.sellerUsername}">Sold by seller</span>
+                    </div>
+
+                    <p class="text-4xl font-bold text-primary" th:text="'$' + ${#numbers.formatDecimal(product.price, 1, 2)}">$0.00</p>
+
+                    <!-- Availability Badge -->
+                    <div>
+                        <span th:if="${product.available}" class="inline-flex items-center rounded-full bg-green-100 text-green-800 px-3 py-1 text-sm font-medium">
+                            <span class="w-2 h-2 rounded-full bg-green-500 mr-2"></span>
+                            Available
+                        </span>
+                        <span th:unless="${product.available}" class="inline-flex items-center rounded-full bg-red-100 text-red-800 px-3 py-1 text-sm font-medium">
+                            <span class="w-2 h-2 rounded-full bg-red-500 mr-2"></span>
+                            Unavailable
+                        </span>
+                    </div>
+
+                    <!-- Stock Progress Bar -->
+                    <div>
+                        <p class="text-sm text-muted-foreground mb-2" th:text="'Stock: ' + ${product.stock} + ' units'">Stock: 0 units</p>
+                        <div class="h-2 w-full rounded-full bg-secondary overflow-hidden">
+                            <div th:if="${product.stock > 50}" class="h-full bg-green-500 rounded-full" th:style="'width: 100%'"></div>
+                            <div th:if="${product.stock > 10 and product.stock <= 50}" class="h-full bg-yellow-500 rounded-full" th:style="'width: ' + ${(product.stock * 100 / 50)} + '%'"></div>
+                            <div th:if="${product.stock > 0 and product.stock <= 10}" class="h-full bg-red-500 rounded-full" th:style="'width: ' + ${(product.stock * 100 / 50)} + '%'"></div>
+                        </div>
+                    </div>
+
+                    <!-- Description -->
+                    <div class="rounded-xl border bg-card p-6">
+                        <h3 class="text-sm font-semibold mb-2">Description</h3>
+                        <p class="text-muted-foreground text-sm" th:text="${product.description}">Product description goes here.</p>
+                    </div>
+
+                    <!-- Buy Now Form (BUYER only) -->
+                    <div sec:authorize="hasRole('BUYER')" class="rounded-xl border bg-card p-6">
+                        <h3 class="text-sm font-semibold mb-4">Quick Purchase</h3>
+                        <form th:action="@{/orders}" method="post" class="flex items-end gap-4">
+                            <input type="hidden" name="productId" th:value="${product.id}"/>
+                            <div class="flex-1">
+                                <label for="quantity" class="text-sm font-medium text-muted-foreground">Quantity</label>
+                                <input type="number" id="quantity" name="quantity" value="1" min="1" th:max="${product.stock}"
+                                       class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring mt-1"/>
+                            </div>
+                            <button type="submit"
+                                    th:disabled="${product.stock == 0}"
+                                    class="inline-flex items-center justify-center rounded-md bg-primary px-6 py-2 text-sm font-medium text-primary-foreground shadow hover:bg-primary/90 transition-colors h-10 gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
+                                <i data-lucide="shopping-cart" class="w-4 h-4"></i>
+                                Buy Now
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Back Link -->
+            <a href="/products" class="flex items-center gap-2 text-sm text-muted-foreground mt-4 mb-8 hover:text-foreground transition-colors">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                Back to Products
+            </a>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+    <div th:replace="~{fragments/layout :: toasts}"></div>
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+
+</body>
+</html>

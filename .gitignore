@@ -1,0 +1,55 @@
+HELP.md
+target/
+.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+### STS ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+### IntelliJ IDEA ###
+.idea
+*.iws
+*.iml
+*.ipr
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+### VS Code ###
+.vscode/
+.claude/
+### Environment files ###
+.env
+.env.local
+.env.*.local
+
+### Docker ###
+docker-compose.override.yml
+
+### Node / Tailwind build tooling ###
+node_modules/
+package-lock.json
+
+### Dev artifacts (internal planning docs) ###
+*.log
+test-output.txt
+GAP_ANALYSIS_REPORT.md
+ShopEase_Enhancement_Blueprint.md
+ShopEase_Professional_Blueprint.md
+ShopEase_UI_UX_Improvement_Blueprint.md
+ShopEase_UI_UX_Improvement_Blueprint.md
+plan-git-recovery.md

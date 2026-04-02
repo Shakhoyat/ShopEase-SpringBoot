@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('ShopEase - Admin Dashboard')}">
+    <title>ShopEase - Admin Dashboard</title>
+</head>
+<body class="min-h-screen flex flex-col bg-background text-foreground">
+
+    <nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+    <main class="flex-1">
+        <div class="max-w-7xl mx-auto px-4 py-8">
+
+            <!-- Page Header -->
+            <div class="flex items-center justify-between mb-8">
+                <div class="flex items-center gap-3">
+                    <i data-lucide="layout-dashboard" class="w-8 h-8 text-primary"></i>
+                    <div>
+                        <h1 class="text-3xl font-bold">Admin Dashboard</h1>
+                        <div class="flex items-center gap-2 text-sm text-muted-foreground mt-1">
+                            <a href="/" class="hover:text-foreground transition-colors">Home</a>
+                            <span>/</span>
+                            <a href="/admin" class="hover:text-foreground transition-colors">Admin</a>
+                            <span>/</span>
+                            <span class="text-foreground">Dashboard</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KPI Stats Cards Row -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="rounded-xl border bg-card p-6 shadow-sm">
+                    <div class="flex items-center justify-between">
+                        <p class="text-sm font-medium text-muted-foreground">Total Users</p>
+                        <i data-lucide="users" class="w-4 h-4 text-muted-foreground"></i>
+                    </div>
+                    <p class="text-3xl font-bold mt-2" th:text="${stats.totalUsers}">0</p>
+                    <p class="text-xs text-muted-foreground mt-1">Active accounts</p>
+                </div>
+                <div class="rounded-xl border bg-card p-6 shadow-sm">
+                    <div class="flex items-center justify-between">
+                        <p class="text-sm font-medium text-muted-foreground">Total Products</p>
+                        <i data-lucide="package" class="w-4 h-4 text-muted-foreground"></i>
+                    </div>
+                    <p class="text-3xl font-bold mt-2" th:text="${stats.totalProducts}">0</p>
+                    <p class="text-xs text-muted-foreground mt-1"><span th:text="${stats.lowStockProducts}">0</span> low stock</p>
+                </div>
+                <div class="rounded-xl border bg-card p-6 shadow-sm">
+                    <div class="flex items-center justify-between">
+                        <p class="text-sm font-medium text-muted-foreground">Total Orders</p>
+                        <i data-lucide="shopping-cart" class="w-4 h-4 text-muted-foreground"></i>
+                    </div>
+                    <p class="text-3xl font-bold mt-2" th:text="${stats.totalOrders}">0</p>
+                    <p class="text-xs text-muted-foreground mt-1"><span th:text="${stats.pendingOrders}">0</span> pending</p>
+                </div>
+                <div class="rounded-xl border bg-card p-6 shadow-sm">
+                    <div class="flex items-center justify-between">
+                        <p class="text-sm font-medium text-muted-foreground">Total Revenue</p>
+                        <i data-lucide="dollar-sign" class="w-4 h-4 text-muted-foreground"></i>
+                    </div>
+                    <p class="text-3xl font-bold mt-2" th:text="'$' + ${#numbers.formatDecimal(stats.totalRevenue, 1, 2)}">$0.00</p>
+                    <p class="text-xs text-muted-foreground mt-1">All time</p>
+                </div>
+            </div>
+
+            <!-- Warning Alerts -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+                <div th:if="${stats.pendingOrders > 0}" class="rounded-lg border-l-4 border-yellow-500 bg-yellow-50 p-4 flex items-center gap-3">
+                    <i data-lucide="alert-triangle" class="w-5 h-5 text-yellow-600 shrink-0"></i>
+                    <p class="text-sm text-yellow-800"><span th:text="${stats.pendingOrders}">0</span> orders awaiting confirmation</p>
+                </div>
+                <div th:if="${stats.lowStockProducts > 0}" class="rounded-lg border-l-4 border-red-500 bg-red-50 p-4 flex items-center gap-3">
+                    <i data-lucide="alert-circle" class="w-5 h-5 text-red-600 shrink-0"></i>
+                    <p class="text-sm text-red-800"><span th:text="${stats.lowStockProducts}">0</span> products running low on stock</p>
+                </div>
+            </div>
+
+            <!-- Two-Column Analytics Section -->
+            <div class="grid grid-cols-1 lg:grid-cols-7 gap-6">
+
+                <!-- Recent Orders (Left) -->
+                <div class="lg:col-span-4 rounded-xl border bg-card shadow-sm">
+                    <div class="p-6 border-b flex items-center justify-between">
+                        <h2 class="font-semibold">Recent Orders</h2>
+                        <a href="/admin/orders" class="text-sm text-primary hover:underline">View All &rarr;</a>
+                    </div>
+                    <div class="p-6">
+                        <div th:if="${#lists.isEmpty(stats.recentOrders)}" class="text-center py-6 text-muted-foreground">
+                            <p class="text-sm">No recent orders</p>
+                        </div>
+                        <div th:unless="${#lists.isEmpty(stats.recentOrders)}" class="overflow-auto">
+                            <table class="w-full text-sm">
+                                <thead class="border-b bg-muted/50">
+                                    <tr>
+                                        <th class="p-3 text-left font-medium text-muted-foreground">Order</th>
+                                        <th class="p-3 text-left font-medium text-muted-foreground">Customer</th>
+                                        <th class="p-3 text-left font-medium text-muted-foreground">Status</th>
+                                        <th class="p-3 text-right font-medium text-muted-foreground">Amount</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="order : ${stats.recentOrders}" class="border-b hover:bg-muted/50 transition-colors">
+                                        <td class="p-3 font-medium" th:text="'#' + ${order.id}">#1</td>
+                                        <td class="p-3" th:text="${order.buyer.username}">customer</td>
+                                        <td class="p-3">
+                                            <span th:classappend="${order.status.name() == 'PENDING'} ? 'bg-yellow-100 text-yellow-800' : (${order.status.name() == 'CONFIRMED'} ? 'bg-blue-100 text-blue-800' : 'bg-green-100 text-green-800')"
+                                                  class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold"
+                                                  th:text="${order.status}">PENDING</span>
+                                        </td>
+                                        <td class="p-3 text-right font-medium" th:text="'$' + ${#numbers.formatDecimal(order.totalAmount, 1, 2)}">$0.00</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Activity Feed (Right) -->
+                <div class="lg:col-span-3 rounded-xl border bg-card shadow-sm">
+                    <div class="p-6 border-b">
+                        <h2 class="font-semibold">Activity Feed</h2>
+                    </div>
+                    <div class="p-6">
+                        <div th:if="${#lists.isEmpty(stats.recentAuditLogs)}" class="text-center py-6 text-muted-foreground">
+                            <p class="text-sm">No recent activity</p>
+                        </div>
+                        <div th:unless="${#lists.isEmpty(stats.recentAuditLogs)}" class="space-y-0">
+                            <div th:each="log : ${stats.recentAuditLogs}" class="flex gap-3 p-4 border-b last:border-0">
+                                <div class="mt-2">
+                                    <span class="block w-2 h-2 rounded-full bg-primary"></span>
+                                </div>
+                                <div class="flex-1">
+                                    <p class="text-sm font-medium" th:text="${log.action}">Action</p>
+                                    <p class="text-xs text-muted-foreground mt-1" th:text="${log.performedBy} + ' &mdash; ' + ${#temporals.format(log.createdAt, 'MMM dd, HH:mm')}">User — Jan 01, 12:00</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions Bar -->
+            <div class="flex gap-4 mt-8">
+                <a href="/admin/users"
+                   class="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow hover:bg-primary/90 transition-colors gap-2">
+                    <i data-lucide="users" class="w-4 h-4"></i>
+                    Manage Users
+                </a>
+                <a href="/admin/orders"
+                   class="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium shadow-sm hover:bg-accent hover:text-accent-foreground transition-colors gap-2">
+                    <i data-lucide="package" class="w-4 h-4"></i>
+                    Manage Orders
+                </a>
+            </div>
+
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+
+</body>
+</html>
