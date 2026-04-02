@@ -28,6 +28,12 @@ public class ProductController {
             @RequestParam(defaultValue = "desc") String dir,
             Model model) {
 
+        // Normalize empty strings to null so JPQL ':param IS NULL' works
+        if (search != null && search.isBlank())
+            search = null;
+        if (category != null && category.isBlank())
+            category = null;
+
         // Build sort from parameters
         Sort sortObj;
         switch (sort) {
@@ -38,7 +44,8 @@ public class ProductController {
                 sortObj = dir.equalsIgnoreCase("asc") ? Sort.by("name").ascending() : Sort.by("name").descending();
                 break;
             default:
-                sortObj = dir.equalsIgnoreCase("asc") ? Sort.by("createdAt").ascending() : Sort.by("createdAt").descending();
+                sortObj = dir.equalsIgnoreCase("asc") ? Sort.by("createdAt").ascending()
+                        : Sort.by("createdAt").descending();
                 break;
         }
 

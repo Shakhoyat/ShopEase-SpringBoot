@@ -28,5 +28,10 @@ LICENSE
 
 # Maven wrapper (not needed — Docker image has Maven)
 .mvn/
+
+# Node (Tailwind CSS build tooling — not needed in Docker)
+node_modules/
+package-lock.json
+src/main/css/
 mvnw
 mvnw.cmd

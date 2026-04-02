@@ -27,14 +27,15 @@
                                class="flex h-10 w-full rounded-md border border-input bg-background pl-10 pr-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"/>
                     </div>
                     <input type="hidden" name="category" th:value="${category}"/>
-                    <select name="sort"
+                    <select id="sortSelect"
                             class="h-10 rounded-md border border-input bg-background px-3 text-sm">
-                        <option value="createdAt" th:selected="${sort == 'createdAt' and dir == 'desc'}">Newest</option>
-                        <option value="price" data-dir="asc" th:selected="${sort == 'price' and dir == 'asc'}">Price: Low → High</option>
-                        <option value="price" data-dir="desc" th:selected="${sort == 'price' and dir == 'desc'}">Price: High → Low</option>
-                        <option value="name" data-dir="asc" th:selected="${sort == 'name' and dir == 'asc'}">Name: A → Z</option>
+                        <option value="createdAt|desc" th:selected="${sort == 'createdAt'}">Newest</option>
+                        <option value="price|asc" th:selected="${sort == 'price' and dir == 'asc'}">Price: Low → High</option>
+                        <option value="price|desc" th:selected="${sort == 'price' and dir == 'desc'}">Price: High → Low</option>
+                        <option value="name|asc" th:selected="${sort == 'name' and dir == 'asc'}">Name: A → Z</option>
                     </select>
-                    <input type="hidden" name="dir" th:value="${dir ?: 'desc'}"/>
+                    <input type="hidden" id="sortField" name="sort" th:value="${sort ?: 'createdAt'}"/>
+                    <input type="hidden" id="sortDir" name="dir" th:value="${dir ?: 'desc'}"/>
                     <button type="submit"
                             class="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow hover:bg-primary/90 transition-colors gap-2">
                         <i data-lucide="filter" class="w-4 h-4"></i>
@@ -141,6 +142,21 @@
     <footer th:replace="~{fragments/layout :: footer}"></footer>
     <div th:replace="~{fragments/layout :: toasts}"></div>
     <div th:replace="~{fragments/layout :: scripts}"></div>
+
+    <script>
+        (function() {
+            var sel = document.getElementById('sortSelect');
+            var fld = document.getElementById('sortField');
+            var dir = document.getElementById('sortDir');
+            function sync() {
+                var parts = sel.value.split('|');
+                fld.value = parts[0];
+                dir.value = parts[1];
+            }
+            sel.addEventListener('change', sync);
+            sync();
+        })();
+    </script>
 
 </body>
 </html>

@@ -39,3 +39,7 @@ build/
 
 ### Docker ###
 docker-compose.override.yml
+
+### Node / Tailwind build tooling ###
+node_modules/
+package-lock.json

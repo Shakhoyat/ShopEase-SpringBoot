@@ -84,7 +84,7 @@ class TemplateRenderingTest {
         stubHomeData();
         mockMvc.perform(get("/"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("cdn.tailwindcss.com")));
+                .andExpect(content().string(containsString("tailwind.css")));
     }
 
     @Test
@@ -130,7 +130,7 @@ class TemplateRenderingTest {
         stubProductData();
         mockMvc.perform(get("/products/1"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("cdn.tailwindcss.com")));
+                .andExpect(content().string(containsString("tailwind.css")));
     }
 
     @Test
