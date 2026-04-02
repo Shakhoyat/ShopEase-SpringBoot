@@ -2,11 +2,9 @@ package com.mini_markerplace.shopease.controller;
 
 import com.mini_markerplace.shopease.config.SecurityConfig;
 import com.mini_markerplace.shopease.dto.ProductResponse;
-import com.mini_markerplace.shopease.repository.OrderRepository;
-import com.mini_markerplace.shopease.repository.ProductRepository;
-import com.mini_markerplace.shopease.repository.UserRepository;
 import com.mini_markerplace.shopease.service.CustomUserDetailsService;
 import com.mini_markerplace.shopease.service.ProductService;
+import com.mini_markerplace.shopease.service.ProfileService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -18,6 +16,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -25,8 +24,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 /**
- * Integration tests for {@link HomeController}.
- * Validates the landing page endpoint and its model attributes.
+ * Unit tests for {@link HomeController}.
  */
 @WebMvcTest(HomeController.class)
 @Import(SecurityConfig.class)
@@ -36,25 +34,18 @@ class HomeControllerTest {
     private MockMvc mockMvc;
 
     @MockitoBean
-    private ProductRepository productRepo;
-
-    @MockitoBean
-    private UserRepository userRepo;
-
-    @MockitoBean
-    private OrderRepository orderRepo;
-
-    @MockitoBean
     private ProductService productService;
+
+    @MockitoBean
+    private ProfileService profileService;
 
     @MockitoBean
     private CustomUserDetailsService customUserDetailsService;
 
     @Test
     void homePage_unauthenticated_returns200() throws Exception {
-        when(productRepo.countByAvailableTrue()).thenReturn(18L);
-        when(userRepo.countSellers()).thenReturn(2L);
-        when(orderRepo.count()).thenReturn(5L);
+        when(profileService.getHomepageStats()).thenReturn(
+                Map.of("productCount", 18L, "sellerCount", 2L, "orderCount", 5L));
         when(productService.getFeaturedProducts()).thenReturn(List.of());
         when(productService.getAllCategories()).thenReturn(List.of());
 
@@ -73,9 +64,8 @@ class HomeControllerTest {
                 1L, "Test Product", "A description", "Electronics",
                 new BigDecimal("49.99"), 10, true, "seller1", LocalDateTime.now());
 
-        when(productRepo.countByAvailableTrue()).thenReturn(10L);
-        when(userRepo.countSellers()).thenReturn(3L);
-        when(orderRepo.count()).thenReturn(0L);
+        when(profileService.getHomepageStats()).thenReturn(
+                Map.of("productCount", 10L, "sellerCount", 3L, "orderCount", 0L));
         when(productService.getFeaturedProducts()).thenReturn(List.of(featured));
         when(productService.getAllCategories()).thenReturn(List.of("Electronics", "Fitness"));
 
@@ -92,9 +82,8 @@ class HomeControllerTest {
 
     @Test
     void homePage_populatesAllModelAttributes() throws Exception {
-        when(productRepo.countByAvailableTrue()).thenReturn(0L);
-        when(userRepo.countSellers()).thenReturn(0L);
-        when(orderRepo.count()).thenReturn(0L);
+        when(profileService.getHomepageStats()).thenReturn(
+                Map.of("productCount", 0L, "sellerCount", 0L, "orderCount", 0L));
         when(productService.getFeaturedProducts()).thenReturn(List.of());
         when(productService.getAllCategories()).thenReturn(List.of());
 

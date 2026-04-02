@@ -107,7 +107,7 @@ class OrderFlowIntegrationTest {
                 }
                 """.formatted(testProduct.getId());
 
-        mockMvc.perform(post("/api/orders")
+        mockMvc.perform(post("/api/v1/orders")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
                 .andExpect(status().isCreated())
@@ -129,15 +129,15 @@ class OrderFlowIntegrationTest {
                 }
                 """.formatted(testProduct.getId());
 
-        mockMvc.perform(post("/api/orders")
+        mockMvc.perform(post("/api/v1/orders")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
                 .andExpect(status().isCreated());
 
-        // Then fetch orders
-        mockMvc.perform(get("/api/orders"))
+        // Then fetch orders — API now returns a Page, check content array
+        mockMvc.perform(get("/api/v1/orders"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].buyerUsername").value("orderbuyer"));
+                .andExpect(jsonPath("$.content[0].buyerUsername").value("orderbuyer"));
     }
 
     @Test
@@ -152,10 +152,10 @@ class OrderFlowIntegrationTest {
                 }
                 """.formatted(testProduct.getId());
 
-        mockMvc.perform(post("/api/orders")
+        mockMvc.perform(post("/api/v1/orders")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message").exists());
+                .andExpect(jsonPath("$.detail").exists());
     }
 }

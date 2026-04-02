@@ -1,7 +1,6 @@
 package com.mini_markerplace.shopease.controller;
 
 import com.mini_markerplace.shopease.config.SecurityConfig;
-import com.mini_markerplace.shopease.dto.ProductResponse;
 import com.mini_markerplace.shopease.exception.InsufficientStockException;
 import com.mini_markerplace.shopease.exception.ResourceNotFoundException;
 import com.mini_markerplace.shopease.repository.OrderRepository;
@@ -9,6 +8,7 @@ import com.mini_markerplace.shopease.repository.ProductRepository;
 import com.mini_markerplace.shopease.repository.UserRepository;
 import com.mini_markerplace.shopease.service.CustomUserDetailsService;
 import com.mini_markerplace.shopease.service.ProductService;
+import com.mini_markerplace.shopease.service.ProfileService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -16,8 +16,6 @@ import org.springframework.context.annotation.Import;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
-
-import java.util.List;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.mockito.Mockito.when;
@@ -33,6 +31,9 @@ class ErrorPageTest {
 
         @MockitoBean
         private ProductService productService;
+
+        @MockitoBean
+        private ProfileService profileService;
 
         @MockitoBean
         private ProductRepository productRepository;

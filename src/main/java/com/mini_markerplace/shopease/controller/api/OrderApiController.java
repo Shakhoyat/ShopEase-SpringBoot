@@ -6,20 +6,23 @@ import com.mini_markerplace.shopease.entity.Order;
 import com.mini_markerplace.shopease.service.OrderService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.security.Principal;
-import java.util.List;
 import java.util.stream.Collectors;
 
 /**
- * REST API controller for Order operations.
- * Returns JSON responses with proper HTTP status codes.
+ * REST API controller for Order operations (versioned under /api/v1).
  */
 @RestController
-@RequestMapping("/api/orders")
+@RequestMapping("/api/v1/orders")
 @RequiredArgsConstructor
 public class OrderApiController {
 
@@ -34,19 +37,24 @@ public class OrderApiController {
     }
 
     @GetMapping
-    public ResponseEntity<List<OrderResponse>> getMyOrders(Principal principal) {
-        List<OrderResponse> orders = orderService.getMyOrders(principal.getName())
-                .stream().map(this::toResponse).collect(Collectors.toList());
+    public ResponseEntity<Page<OrderResponse>> getMyOrders(
+            Principal principal,
+            @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
+        // P1-4: paginated response replaces unbounded list
+        Page<OrderResponse> orders = orderService.getMyOrders(principal.getName(), pageable)
+                .map(this::toResponse);
         return ResponseEntity.ok(orders);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<OrderResponse> getOrder(@PathVariable Long id) {
-        Order order = orderService.getOrderById(id);
+    public ResponseEntity<OrderResponse> getOrder(@PathVariable Long id, Principal principal) {
+        // P0-2: ownership enforced — caller may only see their own order (admins exempt)
+        Order order = orderService.getOrderById(id, principal.getName());
         return ResponseEntity.ok(toResponse(order));
     }
 
     @PatchMapping("/{id}/status")
+    @PreAuthorize("hasAnyRole('ADMIN', 'SELLER')")  // P1-1: restrict status updates
     public ResponseEntity<OrderResponse> updateOrderStatus(
             @PathVariable Long id,
             @RequestParam Order.OrderStatus status) {
@@ -55,7 +63,7 @@ public class OrderApiController {
     }
 
     private OrderResponse toResponse(Order order) {
-        List<OrderResponse.OrderItemResponse> items = order.getItems().stream()
+        java.util.List<OrderResponse.OrderItemResponse> items = order.getItems().stream()
                 .map(oi -> new OrderResponse.OrderItemResponse(
                         oi.getProduct().getId(),
                         oi.getProduct().getName(),

@@ -12,6 +12,7 @@ import com.mini_markerplace.shopease.repository.OrderRepository;
 import com.mini_markerplace.shopease.repository.ProductRepository;
 import com.mini_markerplace.shopease.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.AccessDeniedException;
@@ -109,11 +110,13 @@ public class ProductService {
     }
 
     @Transactional(readOnly = true)
+    @Cacheable("categories")
     public List<String> getAllCategories() {
         return productRepo.findAllCategories();
     }
 
     @Transactional(readOnly = true)
+    @Cacheable("featuredProducts")
     public List<ProductResponse> getFeaturedProducts() {
         return productRepo.findTop4ByAvailableTrueOrderByCreatedAtDesc()
                 .stream().map(this::toResponse).collect(Collectors.toList());

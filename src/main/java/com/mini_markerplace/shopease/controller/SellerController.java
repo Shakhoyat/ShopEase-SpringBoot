@@ -4,6 +4,7 @@ import com.mini_markerplace.shopease.dto.ProductCreateRequest;
 import com.mini_markerplace.shopease.dto.ProductResponse;
 import com.mini_markerplace.shopease.dto.SellerStatsResponse;
 import com.mini_markerplace.shopease.entity.Order;
+import com.mini_markerplace.shopease.service.OrderService;
 import com.mini_markerplace.shopease.service.ProductService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -22,6 +23,7 @@ import java.util.List;
 public class SellerController {
 
     private final ProductService productService;
+    private final OrderService orderService;
 
     @GetMapping("/products")
     public String sellerProducts(Principal principal, Model model) {
@@ -104,7 +106,7 @@ public class SellerController {
 
     @GetMapping("/orders")
     public String sellerOrders(Principal principal, Model model) {
-        List<Order> orders = productService.getSellerOrders(principal.getName());
+        List<Order> orders = orderService.getSellerOrders(principal.getName());
         model.addAttribute("orders", orders);
         return "seller/orders";
     }
@@ -114,7 +116,7 @@ public class SellerController {
                                     @RequestParam Order.OrderStatus status,
                                     Principal principal,
                                     RedirectAttributes redirectAttributes) {
-        productService.updateSellerOrderStatus(id, principal.getName(), status);
+        orderService.updateSellerOrderStatus(id, principal.getName(), status);
         redirectAttributes.addFlashAttribute("success", "Order status updated successfully!");
         return "redirect:/seller/orders";
     }

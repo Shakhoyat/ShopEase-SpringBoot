@@ -86,7 +86,7 @@ class ProductApiIntegrationTest {
                 """;
 
         // Create — expect 201
-        String responseBody = mockMvc.perform(post("/api/products")
+        String responseBody = mockMvc.perform(post("/api/v1/products")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
                 .andExpect(status().isCreated())
@@ -95,7 +95,7 @@ class ProductApiIntegrationTest {
                 .andReturn().getResponse().getContentAsString();
 
         // Get all — expect our product in the list
-        mockMvc.perform(get("/api/products"))
+        mockMvc.perform(get("/api/v1/products"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content", hasSize(greaterThanOrEqualTo(1))));
     }
@@ -124,7 +124,7 @@ class ProductApiIntegrationTest {
                 }
                 """;
 
-        mockMvc.perform(put("/api/products/" + p.getId())
+        mockMvc.perform(put("/api/v1/products/" + p.getId())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(updateJson))
                 .andExpect(status().isOk())
@@ -143,13 +143,13 @@ class ProductApiIntegrationTest {
         p.setSeller(seller);
         p = productRepo.save(p);
 
-        mockMvc.perform(delete("/api/products/" + p.getId()))
+        mockMvc.perform(delete("/api/v1/products/" + p.getId()))
                 .andExpect(status().isNoContent());
     }
 
     @Test
     void getProducts_unauthenticated_shouldReturn3xx() throws Exception {
-        mockMvc.perform(get("/api/products"))
+        mockMvc.perform(get("/api/v1/products"))
                 .andExpect(status().is3xxRedirection());
     }
 }

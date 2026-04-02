@@ -67,7 +67,7 @@ class OrderTemplateTest {
     @WithMockUser(username = "buyer1", roles = "BUYER")
     void orderDetail_containsStatusTimeline() throws Exception {
         Order order = buildOrder();
-        when(orderService.getOrderById(1L)).thenReturn(order);
+        when(orderService.getOrderById(1L, "buyer1")).thenReturn(order);
 
         mockMvc.perform(get("/orders/1"))
                 .andExpect(status().isOk())
@@ -82,7 +82,7 @@ class OrderTemplateTest {
     @WithMockUser(username = "buyer1", roles = "BUYER")
     void orderConfirm_containsCelebrationIcon() throws Exception {
         Order order = buildOrder();
-        when(orderService.getOrderById(1L)).thenReturn(order);
+        when(orderService.getOrderById(1L, "buyer1")).thenReturn(order);
 
         mockMvc.perform(get("/orders/1/confirm"))
                 .andExpect(status().isOk())
@@ -94,7 +94,7 @@ class OrderTemplateTest {
     @WithMockUser(username = "buyer1", roles = "BUYER")
     void orderConfirm_containsOrderSummary() throws Exception {
         Order order = buildOrder();
-        when(orderService.getOrderById(1L)).thenReturn(order);
+        when(orderService.getOrderById(1L, "buyer1")).thenReturn(order);
 
         mockMvc.perform(get("/orders/1/confirm"))
                 .andExpect(status().isOk())

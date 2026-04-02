@@ -67,7 +67,7 @@ class OrderServiceTest {
 
         when(userRepo.findByUsername("buyer1")).thenReturn(Optional.of(buyer));
         when(pricingContext.resolve(buyer)).thenReturn(new StandardPricingStrategy());
-        when(productRepo.findById(10L)).thenReturn(Optional.of(product));
+        when(productRepo.findByIdWithLock(10L)).thenReturn(Optional.of(product));
         when(orderRepo.save(any(Order.class))).thenAnswer(inv -> {
             Order o = inv.getArgument(0);
             o.setId(100L);
@@ -108,7 +108,7 @@ class OrderServiceTest {
 
         when(userRepo.findByUsername("buyer1")).thenReturn(Optional.of(buyer));
         when(pricingContext.resolve(buyer)).thenReturn(new StandardPricingStrategy());
-        when(productRepo.findById(10L)).thenReturn(Optional.of(product));
+        when(productRepo.findByIdWithLock(10L)).thenReturn(Optional.of(product));
 
         // Act & Assert
         InsufficientStockException ex = assertThrows(
@@ -143,7 +143,7 @@ class OrderServiceTest {
 
         when(userRepo.findByUsername("buyer1")).thenReturn(Optional.of(buyer));
         when(pricingContext.resolve(buyer)).thenReturn(new StandardPricingStrategy());
-        when(productRepo.findById(10L)).thenReturn(Optional.of(product));
+        when(productRepo.findByIdWithLock(10L)).thenReturn(Optional.of(product));
         when(orderRepo.save(any(Order.class))).thenAnswer(inv -> {
             Order o = inv.getArgument(0);
             o.setId(100L);

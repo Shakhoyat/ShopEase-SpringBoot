@@ -13,6 +13,9 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -36,6 +39,11 @@ public class AdminService {
                 .collect(Collectors.toList());
     }
 
+    @Transactional(readOnly = true)
+    public Page<UserResponse> listUsers(Pageable pageable) {
+        return userRepo.findAll(pageable).map(this::toResponse);
+    }
+
     public UserResponse toggleUserStatus(Long userId) {
         User user = userRepo.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + userId));
@@ -47,6 +55,11 @@ public class AdminService {
     @Transactional(readOnly = true)
     public List<Order> listAllOrders() {
         return orderRepo.findAllByOrderByCreatedAtDesc();
+    }
+
+    @Transactional(readOnly = true)
+    public Page<Order> listAllOrders(Pageable pageable) {
+        return orderRepo.findAll(pageable);
     }
 
     public void updateOrderStatus(Long orderId, Order.OrderStatus status) {
