@@ -8,7 +8,7 @@ on:
 
 jobs:
   build-and-test:
-    name: Build, Lint & Test
+    name: build-and-test
     runs-on: ubuntu-latest
 
     services:
@@ -51,14 +51,23 @@ jobs:
           DB_USER: postgres
           DB_PASS: postgres
 
-      - name: Validate Thymeleaf templates
+      - name: Validate templates and role-based access control
         run: |
           mvn spring-boot:run &
+          APP_PID=$!
           sleep 30
+          # Template smoke tests
           curl -f http://localhost:8080/ || true
           curl -f http://localhost:8080/login || true
           curl -f http://localhost:8080/register || true
-          kill %1 || true
+          # RBAC checks
+          HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8080/admin/users)
+          if [ "$HTTP_CODE" != "302" ]; then echo "FAIL: /admin/users should redirect"; exit 1; fi
+          HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8080/seller/products)
+          if [ "$HTTP_CODE" != "302" ]; then echo "FAIL: /seller/products should redirect"; exit 1; fi
+          HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8080/)
+          if [ "$HTTP_CODE" != "200" ]; then echo "FAIL: / should be 200"; exit 1; fi
+          kill $APP_PID
         env:
           DB_URL:  jdbc:postgresql://localhost:5432/shopease_test
           DB_USER: postgres
@@ -82,24 +91,6 @@ jobs:
           FAILURES=$(grep -oP 'Failures: \K[0-9]+' target/surefire-reports/*.txt | paste -sd+ | bc 2>/dev/null || echo "N/A")
           echo "| Tests Run | $TESTS |" >> $GITHUB_STEP_SUMMARY
           echo "| Failures | $FAILURES |" >> $GITHUB_STEP_SUMMARY
-
-      - name: Validate role-based access control
-        run: |
-          mvn spring-boot:run &
-          APP_PID=$!
-          sleep 30
-          HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8080/admin/users)
-          if [ "$HTTP_CODE" != "302" ]; then echo "FAIL: /admin/users should redirect"; exit 1; fi
-          HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8080/seller/products)
-          if [ "$HTTP_CODE" != "302" ]; then echo "FAIL: /seller/products should redirect"; exit 1; fi
-          HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8080/)
-          if [ "$HTTP_CODE" != "200" ]; then echo "FAIL: / should be 200"; exit 1; fi
-          kill $APP_PID
-        env:
-          DB_URL:  jdbc:postgresql://localhost:5432/shopease_test
-          DB_USER: postgres
-          DB_PASS: postgres
-        continue-on-error: true
 
   docker-build:
     name: Docker Build Verification
