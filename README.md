@@ -6,7 +6,7 @@
 [![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.0.3-6DB33F?logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 [![Docker](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
-[![CI](https://github.com/Shakhoyat/ShopEase-SpringBoot/actions/workflows/ci.yml/badge.svg)](https://github.com/Shakhoyat/ShopEase-SpringBoot/actions/workflows/ci.yml)
+[![CI](https://github.com/Shakhoyat/ShopEase-SpringBoot/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Shakhoyat/ShopEase-SpringBoot/actions)
 [![Live](https://img.shields.io/badge/Live-Render-46E3B7?logo=render&logoColor=white)](https://shopease-springboot-6h9x.onrender.com)
 
 **CSE 3220 Software Engineering Lab — Group Project**
