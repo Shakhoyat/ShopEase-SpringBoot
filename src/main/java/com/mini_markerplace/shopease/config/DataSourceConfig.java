@@ -9,6 +9,7 @@ import org.springframework.context.annotation.Primary;
 import org.springframework.context.annotation.Profile;
 
 import javax.sql.DataSource;
+import java.net.URI;
 
 @Configuration
 @Profile("prod")
@@ -47,21 +48,44 @@ public class DataSourceConfig {
         String rawUrl = (databaseUrl != null) ? databaseUrl : datasourceUrl;
         if (rawUrl == null) {
             throw new IllegalStateException(
-                "No database URL configured. Set DATABASE_URL environment variable.");
+                    "No database URL configured. Set DATABASE_URL environment variable.");
         }
 
-        String jdbcUrl = rawUrl.startsWith("jdbc:") ? rawUrl : "jdbc:" + rawUrl;
+        String jdbcUrl;
+        String resolvedUsername = username;
+        String resolvedPassword = password;
+
+        if (rawUrl.startsWith("postgresql://") || rawUrl.startsWith("postgres://")) {
+            // Render format: postgres://user:password@host[:port]/dbname[?sslmode=require]
+            // PostgreSQL JDBC driver rejects URLs with embedded credentials — parse them
+            // out
+            URI dbUri = URI.create(rawUrl);
+            String userInfo = dbUri.getUserInfo();
+            if (userInfo != null && userInfo.contains(":")) {
+                String[] parts = userInfo.split(":", 2);
+                if (resolvedUsername.isEmpty())
+                    resolvedUsername = parts[0];
+                if (resolvedPassword.isEmpty())
+                    resolvedPassword = parts[1];
+            }
+            int port = dbUri.getPort();
+            String portSegment = (port > 0) ? ":" + port : "";
+            String query = dbUri.getQuery();
+            String querySegment = (query != null && !query.isEmpty()) ? "?" + query : "";
+            jdbcUrl = "jdbc:postgresql://" + dbUri.getHost() + portSegment + dbUri.getPath() + querySegment;
+        } else {
+            jdbcUrl = rawUrl.startsWith("jdbc:") ? rawUrl : "jdbc:" + rawUrl;
+        }
 
         HikariConfig config = new HikariConfig();
         config.setJdbcUrl(jdbcUrl);
         config.setDriverClassName("org.postgresql.Driver");
 
-        // Parse credentials from URL if not provided separately
-        if (!username.isEmpty()) {
-            config.setUsername(username);
+        if (!resolvedUsername.isEmpty()) {
+            config.setUsername(resolvedUsername);
         }
-        if (!password.isEmpty()) {
-            config.setPassword(password);
+        if (!resolvedPassword.isEmpty()) {
+            config.setPassword(resolvedPassword);
         }
 
         config.setMaximumPoolSize(maxPoolSize);
