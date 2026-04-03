@@ -57,16 +57,14 @@ public class DataSourceConfig {
 
         if (rawUrl.startsWith("postgresql://") || rawUrl.startsWith("postgres://")) {
             // Render format: postgres://user:password@host[:port]/dbname[?sslmode=require]
-            // PostgreSQL JDBC driver rejects URLs with embedded credentials — parse them
-            // out
+            // Always prefer credentials embedded in the URL — spring.datasource.username
+            // defaults to "postgres" so isEmpty() check would never trigger otherwise.
             URI dbUri = URI.create(rawUrl);
             String userInfo = dbUri.getUserInfo();
             if (userInfo != null && userInfo.contains(":")) {
                 String[] parts = userInfo.split(":", 2);
-                if (resolvedUsername.isEmpty())
-                    resolvedUsername = parts[0];
-                if (resolvedPassword.isEmpty())
-                    resolvedPassword = parts[1];
+                resolvedUsername = parts[0];
+                resolvedPassword = parts[1];
             }
             int port = dbUri.getPort();
             String portSegment = (port > 0) ? ":" + port : "";
