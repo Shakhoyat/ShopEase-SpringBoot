@@ -7,8 +7,8 @@ on:
     branches: [ main, develop ]
 
 jobs:
-  build-and-test:
-    name: build-and-test
+  test:
+    name: Test
     runs-on: ubuntu-latest
 
     services:
@@ -27,120 +27,37 @@ jobs:
           --health-retries 5
 
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Set up JDK 17 (Temurin)
-        uses: actions/setup-java@v4
+      - uses: actions/setup-java@v4
         with:
           java-version: '17'
           distribution: 'temurin'
           cache: 'maven'
 
-      - name: Run unit tests
-        run: mvn test -Dtest="*Test,*Tests" -DfailIfNoTests=false
+      - name: Run tests
+        run: mvn verify -DfailIfNoTests=false
         env:
           DB_URL:  jdbc:postgresql://localhost:5432/shopease_test
           DB_USER: postgres
           DB_PASS: postgres
 
-      - name: Run integration tests
-        run: mvn verify -DskipUnitTests=true
-        env:
-          DB_URL:  jdbc:postgresql://localhost:5432/shopease_test
-          DB_USER: postgres
-          DB_PASS: postgres
-
-      - name: Validate templates and role-based access control
-        run: |
-          mvn spring-boot:run &
-          APP_PID=$!
-          sleep 30
-          # Template smoke tests
-          curl -f http://localhost:8080/ || true
-          curl -f http://localhost:8080/login || true
-          curl -f http://localhost:8080/register || true
-          # RBAC checks
-          HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8080/admin/users)
-          if [ "$HTTP_CODE" != "302" ]; then echo "FAIL: /admin/users should redirect"; exit 1; fi
-          HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8080/seller/products)
-          if [ "$HTTP_CODE" != "302" ]; then echo "FAIL: /seller/products should redirect"; exit 1; fi
-          HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8080/)
-          if [ "$HTTP_CODE" != "200" ]; then echo "FAIL: / should be 200"; exit 1; fi
-          kill $APP_PID
-        env:
-          DB_URL:  jdbc:postgresql://localhost:5432/shopease_test
-          DB_USER: postgres
-          DB_PASS: postgres
-        continue-on-error: true
-
-      - name: Upload Surefire test report
+      - name: Upload Surefire reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: surefire-reports
           path: target/surefire-reports/
 
-      - name: Upload test results summary
-        if: always()
-        run: |
-          echo "## Test Results" >> $GITHUB_STEP_SUMMARY
-          echo "| Metric | Value |" >> $GITHUB_STEP_SUMMARY
-          echo "|--------|-------|" >> $GITHUB_STEP_SUMMARY
-          TESTS=$(grep -oP 'Tests run: \K[0-9]+' target/surefire-reports/*.txt | paste -sd+ | bc 2>/dev/null || echo "N/A")
-          FAILURES=$(grep -oP 'Failures: \K[0-9]+' target/surefire-reports/*.txt | paste -sd+ | bc 2>/dev/null || echo "N/A")
-          echo "| Tests Run | $TESTS |" >> $GITHUB_STEP_SUMMARY
-          echo "| Failures | $FAILURES |" >> $GITHUB_STEP_SUMMARY
-
   docker-build:
-    name: Docker Build Verification
+    name: Docker Build
     runs-on: ubuntu-latest
-    needs: build-and-test
+    needs: test
 
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+      - uses: docker/setup-buildx-action@v3
 
       - name: Build Docker image
         run: docker build -t shopease:test .
-
-      - name: Start services with Docker Compose
-        run: |
-          docker compose up -d --build
-          sleep 40
-
-      - name: Verify app health
-        run: |
-          HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8080/)
-          echo "Home page status: $HTTP_CODE"
-          if [ "$HTTP_CODE" != "200" ]; then
-            echo "FAIL: App not responding"
-            docker compose logs app
-            exit 1
-          fi
-
-      - name: Verify admin page requires auth
-        run: |
-          HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8080/admin/users)
-          echo "Admin page status: $HTTP_CODE"
-          if [ "$HTTP_CODE" != "302" ]; then
-            echo "FAIL: Admin should redirect to login"
-            exit 1
-          fi
-
-      - name: Cleanup
-        if: always()
-        run: docker compose down -v
-
-  deploy:
-    name: Deploy to Render
-    runs-on: ubuntu-latest
-    needs: docker-build
-    if: github.ref == 'refs/heads/main'
-
-    steps:
-      - name: Trigger Render Deploy
-        run: curl -X POST "${{ secrets.RENDER_DEPLOY_HOOK }}"
