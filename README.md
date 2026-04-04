@@ -1,22 +1,65 @@
 ﻿# ShopEase
 
-> A multi-role e-commerce marketplace built with Spring Boot  buyers browse and order, sellers manage inventory, admins oversee the platform.
+> Production-grade multi-role e-commerce marketplace — buyers browse and order, sellers manage inventory, admins oversee the platform.
 
-[![Java 17](https://img.shields.io/badge/Java-17-orange)](https://openjdk.org/projects/jdk/17/)
-[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.0.3-brightgreen)](https://spring.io/projects/spring-boot)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15-blue)](https://www.postgresql.org/)
-[![CI](https://github.com/Shakhoyat/ShopEase-SpringBoot/actions/workflows/ci.yml/badge.svg)](https://github.com/Shakhoyat/ShopEase-SpringBoot/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
+[![Java 17](https://img.shields.io/badge/Java-17-ED8B00?logo=openjdk&logoColor=white)](https://openjdk.org/projects/jdk/17/)
+[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.0.3-6DB33F?logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
+[![Docker](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
+[![CI](https://github.com/Shakhoyat/ShopEase-SpringBoot/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Shakhoyat/ShopEase-SpringBoot/actions)
+[![Live](https://img.shields.io/badge/Live-Render-46E3B7?logo=render&logoColor=white)](https://shopease-springboot-6h9x.onrender.com)
 
-**CSE 3220 Software Engineering Lab  Group Project**
+**CSE 3220 Software Engineering Lab — Group Project**
 
 > ![Home Page](docs/screenshots/1.png)
 
-ShopEase is a Spring Boot monolith serving three roles (BUYER, SELLER, ADMIN) through both server-rendered Thymeleaf views and a versioned REST API (`/api/v1/**`). It demonstrates a complete production-grade development workflow: layered architecture, role-based security, 125 automated tests, Docker containerisation, GitHub Actions CI/CD, and Render deployment.
+ShopEase is a Spring Boot monolith serving three roles (BUYER, SELLER, ADMIN) through both server-rendered Thymeleaf views and a versioned REST API (`/api/v1/**`). It goes well beyond the academic baseline with production-grade features: per-IP token-bucket rate limiting, RFC 7807 error responses, pessimistic DB-level locking against stock race conditions, optimistic locking with `@Version` on every entity, price snapshots for financial integrity, and hardened security headers — all backed by 156 automated tests across three test layers.
 
-**Live URL:** _https://shopease-springboot.onrender.com_ _(update after first Render deploy)_
+**Live:** https://shopease-springboot-6h9x.onrender.com
 
-## UI Screenshots
+---
+
+## Table of Contents
+
+- [ShopEase](#shopease)
+  - [Table of Contents](#table-of-contents)
+  - [Screenshots](#screenshots)
+    - [Public Site](#public-site)
+    - [Authentication](#authentication)
+    - [Buyer Flow](#buyer-flow)
+    - [Seller Dashboard](#seller-dashboard)
+    - [Admin Panel](#admin-panel)
+  - [Team](#team)
+  - [Tech Stack](#tech-stack)
+  - [Architecture](#architecture)
+    - [Package Structure](#package-structure)
+    - [Design Patterns](#design-patterns)
+  - [ER Diagram](#er-diagram)
+  - [Production Features](#production-features)
+  - [Quick Start](#quick-start)
+    - [Prerequisites](#prerequisites)
+    - [Option A — Docker Compose (recommended)](#option-a--docker-compose-recommended)
+    - [Option B — Maven](#option-b--maven)
+    - [Demo Accounts](#demo-accounts)
+  - [API Reference](#api-reference)
+    - [Products](#products)
+    - [Orders](#orders)
+    - [Admin](#admin)
+    - [Error Responses (RFC 7807 Problem Detail)](#error-responses-rfc-7807-problem-detail)
+    - [Example cURL](#example-curl)
+  - [Security](#security)
+  - [Testing](#testing)
+  - [CI/CD Pipeline](#cicd-pipeline)
+  - [Deployment (Render)](#deployment-render)
+  - [Configuration Reference](#configuration-reference)
+  - [Screenshots Index](#screenshots-index)
+    - [Advanced Feature Screenshots](#advanced-feature-screenshots)
+  - [Known Limitations](#known-limitations)
+  - [License](#license)
+
+---
+
+## Screenshots
 
 ### Public Site
 
@@ -24,30 +67,57 @@ ShopEase is a Spring Boot monolith serving three roles (BUYER, SELLER, ADMIN) th
 |----------|--------------|----------------|
 | ![Homepage](docs/screenshots/1.png) | ![Product List](docs/screenshots/2.png) | ![Product Detail](docs/screenshots/3.png) |
 
+### Authentication
+
+| Login | Register |
+|-------|----------|
+| ![Login](docs/screenshots/4.png) | ![Register](docs/screenshots/5.png) |
+
+### Buyer Flow
+
+| Profile | Browse | Place Order | My Orders |
+|---------|--------|-------------|-----------|
+| ![Profile](docs/screenshots/6.png) | ![Browse](docs/screenshots/7.png) | ![Order](docs/screenshots/9.png) | ![Orders](docs/screenshots/11.png) |
+
+### Seller Dashboard
+
+| Products | Create Product | Edit Product | Orders |
+|----------|---------------|--------------|--------|
+| ![Products](docs/screenshots/13.png) | ![Create](docs/screenshots/14.png) | ![Edit](docs/screenshots/16.png) | ![Orders](docs/screenshots/17.png) |
+
+### Admin Panel
+
+| Dashboard | User Management | Order Management |
+|-----------|----------------|-----------------|
+| ![Dashboard](docs/screenshots/19.png) | ![Users](docs/screenshots/20.png) | ![Orders](docs/screenshots/22.png) |
+
 ---
 
 ## Team
 
-| Name | Student ID | Role |
-|------|------------|------|
-| Shakhoyat Roll : 2107104 |  | Backend / Security / CI |
-| Jony Roll : 2107119 |  | Frontend / Testing / Docs |
+| Name | Roll | Responsibilities |
+|------|------|-----------------|
+| Shakhoyat | 2107104 | Backend architecture, Spring Security, CI/CD, Render deployment |
+| Jony | 2107119 | Frontend (Thymeleaf + Tailwind), testing, documentation |
 
 ---
 
 ## Tech Stack
 
-| Layer         | Technology                      | Version  |
-|---------------|---------------------------------|----------|
-| Backend       | Spring Boot (MVC)               | 4.0.3    |
-| Language      | Java                            | 17       |
-| Database      | PostgreSQL                      | 15       |
-| Auth          | Spring Security (session-based) | 6.x      |
-| Templates     | Thymeleaf + Tailwind CSS        | 3.x      |
-| Build         | Maven                           | 3.x      |
-| Rate Limiting | Bucket4j                        | 8.10.1   |
-| Monitoring    | Spring Actuator                 |         |
-| Test DB       | H2 (in-memory)                  |         |
+| Layer | Technology | Version | Purpose |
+|-------|------------|---------|---------|
+| Backend | Spring Boot (MVC) | 4.0.3 | Application framework |
+| Language | Java | 17 | |
+| Database | PostgreSQL | 15 | Primary datastore |
+| Auth | Spring Security | 7.x | Session-based RBAC |
+| Templates | Thymeleaf + Tailwind CSS | 3.x + 3.x | Server-rendered UI |
+| Build | Maven | 3.x | |
+| Rate Limiting | Bucket4j | 8.10.1 | Token-bucket per IP |
+| Monitoring | Spring Actuator | — | Health endpoint |
+| Test DB | H2 (in-memory) | — | CI / integration tests |
+| Container | Docker + Compose | — | Local dev + prod build |
+| CI/CD | GitHub Actions | — | Test + build + deploy |
+| Hosting | Render | — | Cloud deployment |
 | Container     | Docker + Docker Compose         |         |
 | CI/CD         | GitHub Actions                  |         |
 | Hosting       | Render                          |         |
@@ -56,248 +126,260 @@ ShopEase is a Spring Boot monolith serving three roles (BUYER, SELLER, ADMIN) th
 
 ## Architecture
 
-ShopEase follows a strict **three-tier layered architecture**. Each tier has a single responsibility and only depends on the tier directly below it.
+ShopEase follows a strict **three-tier layered architecture**. Each tier has a single responsibility and only communicates downward — controllers never call repositories, services never know about HTTP.
 
 ```
 Browser / REST Client
-        |
-   +----+---------------------------------------------------+
-   |  Controller Layer  (@Controller / @RestController)     |
-   |  Routing, input binding, HTTP status                   |
-   +----+---------------------------------------------------+
-        |
-   +----+---------------------------------------------------+
-   |  Service Layer     (@Service / @Transactional)         |
-   |  Business logic, events, pricing strategy              |
-   +----+---------------------------------------------------+
-        |
-   +----+---------------------------------------------------+
-   |  Repository Layer  (@Repository / JPA)                |
-   |  JPQL queries, pessimistic locking                     |
-   +----+---------------------------------------------------+
-        |
-   +----+---------------------------------------------------+
-   |  PostgreSQL Database                                   |
-   +------------------------------------------------------- +
-
-Cross-cutting: Spring Security filter chain -> RateLimitFilter (Bucket4j)
-               -> Authentication -> URL/method-level RBAC
+        │
+   ┌────┴────────────────────────────────────────────────┐
+   │  Security Filter Chain (Spring Security)            │
+   │  ┌─────────────────────────────────────────────┐    │
+   │  │  RateLimitFilter — Bucket4j token bucket    │    │
+   │  │  20 req/min/IP on login, register, orders   │    │
+   │  └─────────────────────────────────────────────┘    │
+   │  → Authentication (session)                         │
+   │  → URL authorisation (RBAC)                         │
+   └────┬────────────────────────────────────────────────┘
+        │
+   ┌────┴────────────────────────────────────────────────┐
+   │  Controller Layer  (@Controller / @RestController)  │
+   │  Routing · input binding · HTTP status codes        │
+   │  MVC: AdminController, ProductController, ...       │
+   │  REST: /api/v1/products, /api/v1/orders, ...        │
+   └────┬────────────────────────────────────────────────┘
+        │
+   ┌────┴────────────────────────────────────────────────┐
+   │  Service Layer  (@Service @Transactional)           │
+   │  All business logic · pricing strategy · events     │
+   │  OrderService: pessimistic lock + atomic decrement  │
+   └────┬────────────────────────────────────────────────┘
+        │
+   ┌────┴────────────────────────────────────────────────┐
+   │  Repository Layer  (Spring Data JPA + Hibernate)    │
+   │  JPQL · JOIN FETCH · EntityGraph · PESSIMISTIC_WRITE│
+   └────┬────────────────────────────────────────────────┘
+        │
+   ┌────┴────────────────────────────────────────────────┐
+   │  PostgreSQL 15                                      │
+   │  7 tables · indexes on FK + query columns           │
+   │  @Version optimistic locking on all entities        │
+   └────────────────────────────────────────────────────┘
 ```
 
-### Component Map
+### Package Structure
 
 ```
 src/main/java/com/mini_markerplace/shopease/
-+-- config/         SecurityConfig, CacheConfig, RateLimitFilter, DataInitializer
-+-- controller/     AdminController, AuthController, HomeController,
-|   |               OrderController, ProductController, ProfileController, SellerController
-|   +-- api/        AdminApiController, OrderApiController, ProductApiController
-+-- dto/            LoginRequest, RegisterRequest, ProductCreateRequest,
-|                   OrderCreateRequest, OrderResponse, ProductResponse, UserResponse
-+-- entity/         User, Role, Product, Order, OrderItem, AuditLog
-+-- event/          OrderPlacedEvent -> StockUpdateListener + AuditLogListener
-+-- exception/      ResourceNotFoundException, InsufficientStockException,
-|                   DuplicateResourceException, GlobalExceptionHandler
-+-- repository/     UserRepository, ProductRepository, OrderRepository,
-|                   OrderItemRepository, RoleRepository, AuditLogRepository
-+-- service/
-|   +-- AdminService, OrderService, ProductService, UserService,
-|   |   ProfileService, CustomUserDetailsService
-|   +-- pricing/    PricingStrategy (interface), StandardPricingStrategy,
-|                   MemberPricingStrategy, PricingContext
-+-- ShopeaseApplication.java
+├── config/         SecurityConfig, CacheConfig, RateLimitFilter, DataInitializer, DataSourceConfig
+├── controller/     AdminController, AuthController, HomeController,
+│   │               OrderController, ProductController, ProfileController, SellerController
+│   └── api/        AdminApiController, OrderApiController, ProductApiController
+├── dto/            RegisterRequest, ProductCreateRequest, OrderCreateRequest,
+│                   OrderResponse, ProductResponse, UserResponse (DTO isolation)
+├── entity/         User, Role, Product, Order, OrderItem, AuditLog (@Version on all)
+├── event/          OrderPlacedEvent → StockUpdateListener + AuditLogListener
+├── exception/      ResourceNotFoundException, InsufficientStockException,
+│                   DuplicateResourceException, GlobalExceptionHandler (RFC 7807)
+├── repository/     UserRepository, ProductRepository, OrderRepository,
+│                   OrderItemRepository, RoleRepository, AuditLogRepository
+└── service/
+    ├── AdminService, OrderService, ProductService, UserService,
+    │   ProfileService, CustomUserDetailsService
+    └── pricing/    PricingStrategy (interface), StandardPricingStrategy,
+                    MemberPricingStrategy, PricingContext
 ```
 
 ### Design Patterns
 
-| Pattern | Where | Why |
-|---------|-------|-----|
-| **Strategy** | `pricing/` package | Swap pricing algorithms (standard/member) without changing `OrderService` |
-| **Observer** | `event/` package | `OrderPlacedEvent` decouples stock update and audit from order placement |
-| **Repository** | All `*Repository` interfaces | Isolates data access; `findByIdWithLock` uses PESSIMISTIC_WRITE to prevent TOCTOU race on stock |
-| **Proxy (AOP)** | `@Transactional`, `@Cacheable` | Spring CGLIB proxies; readOnly=true on reads, cache on categories and featuredProducts |
-| **Chain of Responsibility** | Security filter chain + `RateLimitFilter` | Rate-limits (20 req/min/IP) on login, register, and order endpoints via Bucket4j |
+| Pattern | Location | What it solves |
+|---------|----------|---------------|
+| **Strategy** | `service/pricing/` | Swap pricing algorithms (standard / 5% member discount) without modifying `OrderService` |
+| **Observer** | `event/` | `OrderPlacedEvent` decouples audit logging and stock update from order placement — zero coupling |
+| **Repository** | All `*Repository` interfaces | Isolates data access; targeted `JOIN FETCH` prevents N+1 queries |
+| **Proxy (AOP)** | `@Transactional`, `@Cacheable` | Spring CGLIB proxies; `readOnly=true` skips Hibernate dirty-checking on reads |
+| **Chain of Responsibility** | Security filter chain + `RateLimitFilter` | Sequential request gate-checks; each filter short-circuits or passes along |
 
 ---
 
 ## ER Diagram
 
 ```
-+------------------+       +------------------+
-|      users       |       |      roles       |
-|------------------|  M:M  |------------------|
-| id (PK)          |<----->| id (PK)          |
-| username         |  via  | name             |
-| email            | user_ |  (ADMIN/SELLER/  |
-| password_hash    | roles |   BUYER)         |
-| enabled          |       +------------------+
-| created_at       |
-+--------+---------+
-         | 1
-         | (seller_id)
-         v M
-+------------------+       +------------------+
-|     products     |       |     orders       |
-|------------------|       |------------------|
-| id (PK)          |       | id (PK)          |
-| name             |       | buyer_id (FK) ---+----> users.id
-| description      |       | total_price      |
-| category         |       | status           |
-| price            |       |  (PENDING /      |
-| stock            |       |   CONFIRMED /    |
-| available        |       |   SHIPPED /      |
-| seller_id (FK)   |       |   CANCELLED)     |
-| version          |       | version          |
-| created_at       |       | created_at       |
-+------------------+       +--------+---------+
-         ^                          | 1
-         |                          v M
-         |                 +------------------+
-         |                 |   order_items    |
-         |                 |------------------|
-         |                 | id (PK)          |
-         +-----------------+ product_id (FK)  |
-           M:1             | order_id (FK)    |
-                           | quantity         |
-                           | unit_price       |
-                           +------------------+
+┌──────────────┐      M:M      ┌─────────────┐
+│    users     │◄─────────────►│    roles    │
+│──────────────│  via          │─────────────│
+│ id (PK)      │  user_roles   │ id (PK)     │
+│ username     │               │ name        │
+│ email        │               │ ADMIN       │
+│ password     │               │ SELLER      │
+│ is_active    │               │ BUYER       │
+│ version      │               └─────────────┘
+└──────┬───────┘
+       │ 1 (seller_id)              1 (buyer_id)
+       ▼ M                          ▼ M
+┌──────────────┐           ┌──────────────────┐
+│   products   │           │     orders       │
+│──────────────│           │──────────────────│
+│ id (PK)      │           │ id (PK)          │
+│ name         │           │ buyer_id (FK)    │
+│ description  │           │ status           │
+│ category IDX │           │ PENDING          │
+│ price        │           │ CONFIRMED        │
+│ stock        │           │ SHIPPED          │
+│ is_available │           │ total_amount     │
+│ seller_id FK │           │ version          │
+│ version      │           │ created_at IDX   │
+└──────┬───────┘           └────────┬─────────┘
+       │ M:1                         │ 1
+       │                             ▼ M
+       │                   ┌──────────────────┐
+       └──────────────────►│   order_items    │
+           product_id FK   │──────────────────│
+                           │ order_id (FK)    │
+                           │ product_id (FK)  │
+                           │ quantity         │
+                           │ unit_price ◄─── snapshot at purchase time
+                           └──────────────────┘
 
-+------------------+
-|    audit_logs    |   (written by AuditLogListener on every order)
-|------------------|
-| id (PK)          |
-| action           |
-| entity_type      |
-| entity_id        |
-| performed_by     |
-| timestamp        |
-+------------------+
+┌──────────────────────────────────────────┐
+│  audit_logs  (written on every order)    │
+│  action · performed_by · details · ts    │
+└──────────────────────────────────────────┘
 ```
 
-**Relationships:** User <-> Role (M:M via `user_roles`), User -> Product (1:M, seller), User -> Order (1:M, buyer), Order -> OrderItem (1:M, cascade ALL), OrderItem -> Product (M:1). All entities use `@Version` for optimistic locking and indexed foreign keys.
+**Key relationships:** User ↔ Role (M:M), User → Product (1:M seller), User → Order (1:M buyer), Order → OrderItem (1:M, cascade ALL), OrderItem → Product (M:1 snapshot).
+
+---
+
+## Production Features
+
+Features that go beyond the course baseline and reflect real engineering practice:
+
+| Feature | Implementation | Why it matters |
+|---------|---------------|----------------|
+| **Token-bucket rate limiting** | Bucket4j, 20 req/min/IP on login, register, orders | Prevents brute-force and order-flood DoS |
+| **Reverse-proxy IP extraction** | `X-Forwarded-For` header parsing in `RateLimitFilter` | Without this, all users share one bucket behind Render's proxy |
+| **Pessimistic DB locking** | `PESSIMISTIC_WRITE` on product SELECT in `placeOrder()` | Prevents TOCTOU stock overselling under concurrent orders |
+| **Optimistic locking** | `@Version` on `User`, `Product`, `Order` | Detects concurrent edit conflicts on non-hot-path writes |
+| **RFC 7807 error format** | `ProblemDetail` in `GlobalExceptionHandler` | Industry-standard `application/problem+json`; machine-readable error types |
+| **Price snapshot** | `unit_price` stored in `OrderItem` | Historical order totals are immutable; seller price changes don't alter past orders |
+| **JOIN FETCH / EntityGraph** | Targeted JPQL queries in `OrderRepository` | Eliminates N+1 queries on order list and detail views |
+| **`readOnly` transactions** | `@Transactional(readOnly=true)` on all reads | Skips Hibernate dirty-checking; signals read-replica routing capability |
+| **Security headers** | CSP + Referrer-Policy in `SecurityConfig` | Reduces XSS surface; prevents URL leakage to third parties |
+| **Actuator access control** | `/actuator/health` public; rest requires ADMIN | Avoids internal state exposure (common misconfiguration) |
+| **ADMIN self-assign prevention** | `RegisterRequest.AllowedRole` enum: BUYER/SELLER only | Type-system enforcement — impossible to pass ADMIN at registration |
+| **Audit log** | `AuditLogListener` on every order via Spring Events | Immutable record of all orders; zero coupling to `OrderService` |
 
 ---
 
 ## Quick Start
 
-### Local (Maven)
+### Prerequisites
 
-**Prerequisites:** Java 17, Maven 3.x, PostgreSQL 15
+- Java 17
+- Maven 3.6+
+- PostgreSQL 15 (for local Maven run only — Docker Compose includes it)
+
+### Option A — Docker Compose (recommended)
 
 ```bash
-# Clone
+git clone https://github.com/Shakhoyat/ShopEase-SpringBoot
+cd ShopEase-SpringBoot
+
+# (Optional) set known seed passwords
+export SEED_ADMIN_PASSWORD=admin123
+export SEED_SELLER_PASSWORD=seller123
+export SEED_BUYER_PASSWORD=buyer123
+
+docker compose up --build
+# App at http://localhost:8080
+# PostgreSQL health-checked before app starts; DataInitializer seeds demo data on first run
+```
+
+### Option B — Maven
+
+```bash
 git clone https://github.com/Shakhoyat/ShopEase-SpringBoot
 cd ShopEase-SpringBoot
 
 # Create the database
 psql -U postgres -c "CREATE DATABASE shopease;"
 
-# Environment variables (optional  defaults are shown)
-# DB_URL=jdbc:postgresql://localhost:5432/shopease
-# DB_USER=postgres
-# DB_PASS=postgres
-
-# Run
 ./mvnw spring-boot:run
-
-# App starts at http://localhost:8080
-# DataInitializer seeds roles and demo users on first run
-```
-
-### Docker Compose
-
-```bash
-# Build and start application + PostgreSQL in one command
-docker compose up --build
-
 # App at http://localhost:8080
-# PostgreSQL health-checked before app starts
 ```
 
-**Screenshots — Authentication Flow**
+### Demo Accounts
 
-| Login | Register |
-|-------|----------|
-| ![Login](docs/screenshots/4.png) | ![Register](docs/screenshots/5.png) |
+Set these environment variables before first run to get known login credentials:
 
-**Default seed accounts** (set passwords via environment variables before first run):
+| Role | Username | Env var | Default login |
+|------|----------|---------|--------------|
+| ADMIN | `admin` | `SEED_ADMIN_PASSWORD` | see startup logs if not set |
+| SELLER | `techstore` | `SEED_SELLER_PASSWORD` | |
+| SELLER | `fashionhub` | `SEED_SELLER_PASSWORD` | |
+| BUYER | `buyer1` | `SEED_BUYER_PASSWORD` | |
 
-| Role  | Username   | Env var for password     |
-|-------|------------|--------------------------|
-| ADMIN | admin      | `SEED_ADMIN_PASSWORD`    |
-| SELLER| techstore  | `SEED_SELLER_PASSWORD`   |
-| BUYER | buyer1     | `SEED_BUYER_PASSWORD`    |
+If env vars are not set, random passwords are generated and logged once at startup.
 
 ---
 
 ## API Reference
 
-**Screenshots — Core Buyer Flow**
-
-| Profile | Browse Products | Product Detail |
-|---------|-----------------|----------------|
-| ![Profile](docs/screenshots/6.png) | ![Browse Products](docs/screenshots/7.png) | ![Buyer Product Detail](docs/screenshots/8.png) |
-
-| Place Order | My Orders | Order Details |
-|-------------|-----------|---------------|
-| ![Place Order](docs/screenshots/9.png) | ![My Orders](docs/screenshots/11.png) | ![Order Details](docs/screenshots/12.png) |
-
-_Screenshot #10 (Order Confirmation) was skipped during capture, so it is intentionally not linked here._
-
-All REST endpoints are under `/api/v1/`. Authentication uses Spring Security sessions  login first at `/login`, then pass the session cookie.
+All REST endpoints are under `/api/v1/`. Authentication uses Spring Security sessions — login at `/login`, then pass the session cookie with subsequent requests.
 
 ### Products
 
-| Method   | Endpoint                       | Auth          | Description                               |
-|----------|--------------------------------|---------------|-------------------------------------------|
-| `GET`    | `/api/v1/products`             | Public        | List products (paginated, search, filter) |
-| `GET`    | `/api/v1/products/{id}`        | Public        | Get single product                        |
-| `POST`   | `/api/v1/products`             | SELLER        | Create product                            |
-| `PUT`    | `/api/v1/products/{id}`        | SELLER (owner)| Update product                            |
-| `DELETE` | `/api/v1/products/{id}`        | SELLER (owner)| Delete product                            |
+| Method | Endpoint | Auth | Description |
+|--------|----------|------|-------------|
+| `GET` | `/api/v1/products` | Public | List products — paginated, searchable, filterable |
+| `GET` | `/api/v1/products/{id}` | Public | Get single product |
+| `POST` | `/api/v1/products` | SELLER | Create product |
+| `PUT` | `/api/v1/products/{id}` | SELLER (owner) | Update product |
+| `DELETE` | `/api/v1/products/{id}` | SELLER (owner) | Delete product |
 
-Query params for `GET /api/v1/products`: `page`, `size`, `search`, `category`
+Query params for `GET /api/v1/products`: `page`, `size`, `search`, `category`, `sort`
 
 ### Orders
 
-| Method   | Endpoint                       | Auth          | Description                               |
-|----------|--------------------------------|---------------|-------------------------------------------|
-| `POST`   | `/api/v1/orders`               | BUYER         | Place new order                           |
-| `GET`    | `/api/v1/orders`               | Authenticated | My orders, paginated                      |
-| `GET`    | `/api/v1/orders/{id}`          | Authenticated | Get order (own; ADMIN sees all)           |
-| `PATCH`  | `/api/v1/orders/{id}/status`   | ADMIN/SELLER  | Update order status                       |
+| Method | Endpoint | Auth | Description |
+|--------|----------|------|-------------|
+| `POST` | `/api/v1/orders` | BUYER | Place new order (rate-limited) |
+| `GET` | `/api/v1/orders` | Authenticated | My orders, paginated |
+| `GET` | `/api/v1/orders/{id}` | Authenticated | Get single order (ownership enforced; ADMIN sees all) |
+| `PATCH` | `/api/v1/orders/{id}/status` | ADMIN / SELLER | Update status |
 
-Status flow: `PENDING`  `CONFIRMED`  `SHIPPED`  `CANCELLED`
+Status flow: `PENDING` → `CONFIRMED` → `SHIPPED`
 
 ### Admin
 
-| Method   | Endpoint                          | Auth  | Description             |
-|----------|-----------------------------------|-------|-------------------------|
-| `GET`    | `/api/v1/admin/users`             | ADMIN | List users, paginated   |
-| `PATCH`  | `/api/v1/admin/users/{id}/toggle` | ADMIN | Enable / disable user   |
-| `GET`    | `/api/v1/admin/stats`             | ADMIN | Dashboard statistics    |
+| Method | Endpoint | Auth | Description |
+|--------|----------|------|-------------|
+| `GET` | `/api/v1/admin/users` | ADMIN | List all users, paginated |
+| `PATCH` | `/api/v1/admin/users/{id}/toggle` | ADMIN | Enable / disable user |
+| `GET` | `/api/v1/admin/stats` | ADMIN | Platform statistics |
 
 ### Error Responses (RFC 7807 Problem Detail)
 
-All API errors return `application/problem+json`:
+All API errors return `Content-Type: application/problem+json`:
+
 ```json
 {
   "type": "https://shopease.example.com/problems/not-found",
   "title": "Resource Not Found",
   "status": 404,
   "detail": "Product with id 99 not found",
-  "timestamp": "2025-01-15T10:30:00Z"
+  "timestamp": "2026-04-03T10:15:30Z"
 }
 ```
 
-### Example cURL Flow
+### Example cURL
 
 ```bash
-# 1. Register as buyer
-curl -X POST http://localhost:8080/register \
+# 1. Login (saves session cookie)
+curl -X POST http://localhost:8080/login \
   -H "Content-Type: application/x-www-form-urlencoded" \
-  -d "username=alice&email=alice@example.com&password=Pass1234&role=BUYER" \
-  -c cookies.txt
+  -d "username=buyer1&password=buyer123" \
+  -c cookies.txt -L
 
 # 2. Place an order
 curl -X POST http://localhost:8080/api/v1/orders \
@@ -305,7 +387,7 @@ curl -X POST http://localhost:8080/api/v1/orders \
   -b cookies.txt \
   -d '{"items":[{"productId":1,"quantity":2}]}'
 
-# 3. Admin: get dashboard stats
+# 3. Admin stats
 curl http://localhost:8080/api/v1/admin/stats -b admin-cookies.txt
 ```
 
@@ -313,40 +395,25 @@ curl http://localhost:8080/api/v1/admin/stats -b admin-cookies.txt
 
 ## Security
 
-**Screenshots — Seller & Admin Dashboards**
-
-| Seller Dashboard | Create Product Form | Edit Product |
-|------------------|---------------------|--------------|
-| ![Seller Dashboard](docs/screenshots/13.png) | ![Create Product Form](docs/screenshots/14.png) | ![Edit Product](docs/screenshots/16.png) |
-
-| Seller Orders | Seller Order Status Update | Admin Dashboard |
-|---------------|----------------------------|-----------------|
-| ![Seller Orders](docs/screenshots/17.png) | ![Seller Order Status Update](docs/screenshots/18.png) | ![Admin Dashboard](docs/screenshots/19.png) |
-
-| User Management | Toggle User Status | Admin Order Management |
-|-----------------|--------------------|------------------------|
-| ![User Management](docs/screenshots/20.png) | ![Toggle User Status](docs/screenshots/21.png) | ![Admin Order Management](docs/screenshots/22.png) |
-
-| Admin Order Status Update |
-|---------------------------|
-| ![Admin Order Status Update](docs/screenshots/23.png) |
-
-_Screenshot #15 (Product Created Success) was skipped during capture, so it is intentionally not linked here._
-
-- **BCrypt** password hashing (strength 12)
-- **URL-based RBAC**: `/admin/**`  ADMIN only; `/seller/**`  ADMIN or SELLER; `/orders/**`  authenticated
-- **Method-level security**: `@PreAuthorize` on order status updates
-- **Rate limiting**: 20 requests/min per IP on `/login`, `/register`, `/api/v1/orders/**` (Bucket4j)
-- **Security headers**: Content-Security-Policy, Referrer-Policy via `SecurityConfig`
-- **CSRF**: Enabled for Thymeleaf views; disabled for `/api/v1/**` (session-authenticated REST)
-- **No hardcoded credentials**: All secrets via environment variables; `.env` is gitignored
+| Control | Implementation | Detail |
+|---------|---------------|--------|
+| Password hashing | BCrypt | Default cost factor; rainbow tables ineffective due to per-hash salt |
+| URL-level RBAC | `SecurityConfig.filterChain()` | `/admin/**` → ADMIN; `/seller/**` → ADMIN or SELLER; `/orders/**` → BUYER |
+| Method-level RBAC | `@PreAuthorize` | Order status update: ADMIN or SELLER only |
+| Self-assign prevention | `RegisterRequest.AllowedRole` enum | BUYER / SELLER only — ADMIN excluded at the type level |
+| Rate limiting | Bucket4j token bucket | 20 req/min/IP on `/login`, `/register`, `/api/v1/orders/**` |
+| Proxy-aware IP | `X-Forwarded-For` extraction | Correct per-client limiting behind Render's reverse proxy |
+| CSRF | Enabled for MVC; disabled for `api/v1/**` | Session-based forms protected; stateless REST exempt |
+| Security headers | CSP + Referrer-Policy | Mitigates XSS; prevents URL leakage to third parties |
+| Actuator exposure | `/actuator/health` public; rest requires ADMIN | Prevents internal state leakage |
+| No hardcoded secrets | All credentials via env vars | `.env` gitignored; seed passwords via `SEED_*_PASSWORD` env vars |
 
 ---
 
 ## Testing
 
 ```bash
-# All tests (uses H2 in-memory  no PostgreSQL needed)
+# All tests (uses H2 in-memory — no PostgreSQL needed)
 ./mvnw test
 
 # Single class
@@ -354,9 +421,12 @@ _Screenshot #15 (Product Created Success) was skipped during capture, so it is i
 
 # Integration tests only
 ./mvnw test -Dtest="*IntegrationTest"
+
+# Full verify (runs tests against real Postgres if available)
+./mvnw verify
 ```
 
-**125 tests across 28 test classes:**
+**156 tests across 25+ test classes:**
 
 | Layer | Strategy | Examples |
 |-------|----------|---------|
@@ -368,62 +438,60 @@ _Screenshot #15 (Product Created Success) was skipped during capture, so it is i
 
 ## CI/CD Pipeline
 
+[![CI Pipeline](docs/screenshots/29.png)](https://github.com/Shakhoyat/ShopEase-SpringBoot/actions/workflows/ci.yml)
+
+> **119 workflow runs — all green** · [View on GitHub Actions →](https://github.com/Shakhoyat/ShopEase-SpringBoot/actions)
+
 ```
-Push to feature/* branch
+Push to any branch
         |
         v
-+-----------------------------------------+
-|  build-and-test  (GitHub Actions)       |
-|  - Spin up PostgreSQL service container |
-|  - mvn test (unit + WebMvcTest slices)  |
-|  - mvn verify (integration tests)       |
-|  - Template rendering validation        |
-|  - RBAC configuration validation        |
-+-----------------------------------------+
++-------------------------------------------------+
+|  test  (GitHub Actions)                         |
+|  - Spin up postgres:15-alpine service container |
+|  - mvn verify  (unit + slice + integration)     |
++-------------------------------------------------+
                   | on success
                   v
         +------------------------------+
         |  docker-build                |
-        |  - docker build --no-cache   |
-        |  - docker compose up -d      |
-        |  - Health check /actuator/   |
+        |  - docker build -t shopease  |
+        |  (smoke-tests the image)     |
         +------------------------------+
-                  | on push to main only
-                  v
-           +---------------------+
-           |  deploy             |
-           |  - POST Render      |
-           |    deploy hook      |
-           |  - Auto-deploy from |
-           |    main branch      |
-           +---------------------+
 ```
 
-**Branch protection rules:**
-- `main`  protected; merges only via PR from `develop`
-- `develop`  all feature work integrates here first
-- `feature/<username>/<description>`  one logical change per branch
+Render auto-deploys from `main` via a deploy hook — no separate deploy job in CI.
 
-No direct pushes to `main`. Every merge to `main` triggers an automatic Render redeploy.
+**Branch strategy:**
+- `main` — protected; direct push disabled; merges via PR from `develop`
+- `develop` — integration branch; all features merge here first
+- `feature/<username>/<description>` — one logical change per branch
+
+Every merge to `main` automatically triggers a Render redeploy via GitHub deploy hook.
 
 ---
 
 ## Deployment (Render)
 
-The project includes `render.yaml` for Infrastructure-as-Code deployment:
+Render is connected to this GitHub repository. Every push to `main` triggers an automatic redeploy via Render's deploy hook (no `render.yaml` needed — the service is configured in the Render dashboard).
+
+**Required environment variables (set in Render Dashboard → Environment):**
+
+| Variable | Source | Notes |
+|----------|--------|-------|
+| `DATABASE_URL` | Render managed PostgreSQL | Format: `postgresql://user:pass@host/dbname` — parsed by `DataSourceConfig` |
+| `SPRING_PROFILES_ACTIVE` | Manual | Set to `prod` |
+| `SEED_ADMIN_PASSWORD` | Manual | Strong unique value; hashed at startup |
+| `SEED_SELLER_PASSWORD` | Manual | Strong unique value |
+| `SEED_BUYER_PASSWORD` | Manual | Strong unique value |
+| `HIKARI_MAX_POOL_SIZE` | Optional | Default `20` in prod profile |
+
+**Health check:** Render pings `GET /actuator/health` every 30 s. Returns `{"status":"UP"}` when the application and database connection are healthy.
 
 ```bash
-# Render auto-deploys on push to main via deploy hook
-# Manual trigger:
+# Manual redeploy trigger
 curl -X POST "$RENDER_DEPLOY_HOOK"
 ```
-
-**Environment variables to set in Render:**
-- `DB_URL`, `DB_USER`, `DB_PASS`  provided by Render's managed PostgreSQL
-- `SEED_ADMIN_PASSWORD`, `SEED_SELLER_PASSWORD`, `SEED_BUYER_PASSWORD`  strong unique values
-- `SPRING_PROFILES_ACTIVE=prod`
-
-Health check: `GET /actuator/health` returns `{"status":"UP"}`
 
 ---
 
@@ -431,15 +499,16 @@ Health check: `GET /actuator/health` returns `{"status":"UP"}`
 
 All environment variables have safe local defaults. Never commit real credentials.
 
-| Env var                  | Dev default                                  | Required in prod |
-|--------------------------|----------------------------------------------|------------------|
-| `DB_URL`                 | `jdbc:postgresql://localhost:5432/shopease`  | YES              |
-| `DB_USER`                | `postgres`                                   | YES              |
-| `DB_PASS`                | `postgres`                                   | YES              |
-| `PORT`                   | `8080`                                       | NO               |
-| `HIKARI_MAX_POOL_SIZE`   | `10`                                         | NO               |
-| `SEED_ADMIN_PASSWORD`    | random (logged once at startup)              | YES              |
-| `SPRING_PROFILES_ACTIVE` | (none = dev)                                 | set to `prod`    |
+| Env var                  | Dev default                                        | Required in prod |
+|--------------------------|-----------------------------------------------------|------------------|
+| `DATABASE_URL`           | parsed from `spring.datasource.*` in `application.yml` | YES (Render provides) |
+| `PORT`                   | `8080`                                              | NO               |
+| `HIKARI_MAX_POOL_SIZE`   | `10` (dev) / `20` (prod)                            | NO               |
+| `HIKARI_MIN_IDLE`        | `2` (dev) / `5` (prod)                              | NO               |
+| `SEED_ADMIN_PASSWORD`    | random nanotime suffix if unset                     | YES              |
+| `SEED_SELLER_PASSWORD`   | random nanotime suffix if unset                     | YES              |
+| `SEED_BUYER_PASSWORD`    | random nanotime suffix if unset                     | YES              |
+| `SPRING_PROFILES_ACTIVE` | (none = dev)                                        | set to `prod`    |
 
 ---
 
